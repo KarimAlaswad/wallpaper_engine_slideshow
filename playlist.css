@@ -1,0 +1,144 @@
+
+
+#playlist-panel-wrapper {
+	position: fixed;
+	z-index: 1000;
+}
+
+#playlist-panel {
+	position: absolute;
+	z-index: 1000;
+	height: 300px;
+	width: 350px;
+	background: #000;
+	background: rgba( 128, 128, 128, 0.5 );
+	color: white;
+	overflow: hidden;
+	font-family: sans-serif;
+	border-radius: 5px;
+}
+
+#playlist-stats {
+	position: absolute;
+	z-index: 1000;
+	top: 2px;
+	left: 2px;
+	right: 2px;
+	height: 44px;
+	padding: 2px 5px;
+	background: rgba( 0, 0, 0, 0.75 );
+	overflow: hidden;
+	text-align: center;
+	border-radius: 5px 5px 0 0;
+}
+
+#playlist-wrapper {
+	position: absolute;
+	z-index: 1000;
+	top: 52px;
+	left: 2px;
+	right: 2px;
+	bottom: 2px;
+	background: rgba( 0, 0, 0, 0.75 );
+	overflow: hidden;
+	border-radius:  0 0 5px 5px;
+}
+
+#playlist {
+	margin-top: 30px;
+	margin-bottom: 5px;
+	padding-left: 60px;
+	margin-right: 26px;
+	overflow: hidden;
+}
+
+#playlist li {
+	white-space: nowrap;
+	line-height: 20px;
+	margin: 0;
+	padding: 0;
+	font-size: 16px;
+	color: #FFF;
+}
+
+#playlist li:hover {
+	text-shadow: 0 0 2px white;
+}
+
+#playlist .current {
+	color: #0F0;
+}
+#playlist .next {
+	xcolor: #FFF;
+}
+#playlist .next.highlight {
+	color: #FF0;
+}
+#playlist .transitioning {
+	color: #AF0;
+}
+#playlist .current.next {
+	xcolor: #8FF;
+}
+#playlist .current.transitioning {
+	xcolor: #4F4;
+}
+
+#playlist-scroll-up {
+	top: 2px;
+	right: 2px;	
+}
+
+#playlist-scroll-down {
+	bottom: 2px;
+	right: 2px;	
+}
+
+
+#playlist-progress {
+	position: absolute;
+	top: 27px;
+	bottom: 27px;
+	right: 3px;
+	width: 22px;
+	background: rgba( 0, 0, 0, 0.25 );
+	outline: none;
+}
+
+#playlist-progress-indicator {
+	position: absolute;
+	width: 22px;
+	height: 5px;
+	background: #666;
+	outline: none;
+}
+
+#playlist-search {
+	top: 2px;
+	left: 2px;	
+}
+
+#playlist-panel .btn {
+	width: 24px;
+	height: 24px;
+	border-radius: 3px;
+	position: absolute;
+	display: inline-block;
+	padding: 0;
+	outline: none;
+}
+
+#playlist-panel .btn {
+	background: white;
+	opacity: 0.75;
+	border: 1px solid black;
+}
+
+#playlist-panel .btn:hover {
+	opacity: 1;
+	box-shadow: 0 0 2px white;
+}
+
+#playlist-panel .btn * {
+	border: solid black;
+}

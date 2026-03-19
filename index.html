@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Slideshow</title>
+		<meta name="author" content="squee">
+		
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+		
+		<link rel="stylesheet" href="./main.css">
+		<link rel="stylesheet" href="./controls.css">
+		<link rel="stylesheet" href="./playlist.css">
+	</head>
+	<body>
+		
+		<div id="img-wrapper" class="has-folder">
+			<div id="img-inner">
+				<svg id="img1wrapper" style="display: none;" >
+					<g id="img1wrapper-inner" >
+						<rect id="img1bg" x="0" y="0" width="100%" height="100%" fill="black"></rect>
+						<image id="img1bg2" style="filter:blur(10px) brightness(200%) saturate(10%); transform-origin: 50% 50%; transform: scale(150%)"></image>
+						<image id="img1" ></image>
+  						<text x="5%" y="5%" id="img-filename1" style="width: 90%; font-family: sans-serif; font-weight: 100; font-size: 36px; fill: white; stroke-width: 2px; stroke: black; text-shadow:  black 0px 0px 1px;"></text>
+					</g>
+				</svg>
+				<svg id="img2wrapper" style="display: none;">
+					<g id="img2wrapper-inner" >
+						<rect id="img2bg" x="0" y="0" width="100%" height="100%" fill="black"></rect>
+						<image id="img2bg2" style="filter:blur(10px) brightness(50%) saturate(100%); transform-origin: 50% 50%; transform: scale(150%)"></image>
+						<image id="img2" ></image>
+  						<text x="95%" y="5%" text-anchor="end" id="img-filename2" style="font-family: sans-serif; font-weight: 100; font-size: 36px; fill: white; stroke-width: 2px; stroke: black; text-shadow: black 0px 0px 1px;"></text>
+					</g>
+				</svg>
+			</div>
+		</div>
+		
+		
+		<svg width="1" height="1" style="position: fixed; top: 0; right: 0; z-index: 100000;">
+		  	<defs>
+			    <filter id="screen">
+			      	<feBlend mode="hard-light" in2="BackgroundImage" in="SourceGraphic"/>
+			    </filter>
+		    	<mask id="clipping" fill="black" filter="url(#screen)">
+		    		<g id="clippingGroup">
+		    			
+		    		</g>
+		    	</mask>
+		  	</defs>
+		</svg>
+		<!--
+		<svg width="0" height="0" >
+		  	<defs>
+		    	<clipPath id="clipping" clipPathUnits="objectBoundingBox">
+		    	</clipPath>
+		  	</defs>
+		</svg>
+		-->
+		<div id="init-overlay">
+			<div id="init-container">
+				<span class="loading-wrapper">/&gt; <span class="loading">initializing</span></span>
+				<div id="init-details"></div>
+			</div>
+		</div>
+
+		<script src="delayed.js"></script>
+		<script src="timer.js"></script>
+		<script src="log.js"></script>
+		<script src="utils.js"></script>
+		
+		<script src="controls.js"></script>
+		
+		<script src="playlistPanel.js"></script>
+		<script src="playlist.js"></script>
+		
+		<script src="wallpaper.js"></script>
+		
+		<script src="svg.js"></script>
+		<script src="clippath.js"></script>
+		<script src="keyframeanim.js"></script>
+		<script src="attribtransition.js"></script>
+		<script src="transition.js"></script>
+		<script src="transitionfactory.js"></script>
+		<script src="slideshow.js"></script>
+		<script src="valuegraph.js"></script>
+		
+		
+		<script type="text/javascript">
+			"use strict";
+			log.hide();
+			var wp;
+			//slideshow.init();
+			
+			
+			//var pl = new playlist();
+			//console.log( pl );
+			//pl.addFile( './test1.png' );
+			//pl.addFile( './test2.png' );
+			//pl.addFile( './test3.png' );
+			//
+			//pl.renewPlaylist();
+			//pl.show();
+			
+			//pl.moveToNext();
+			
+			var imgWrapper = document.getElementById( 'img-wrapper' );
+			var imgInner = document.getElementById( 'img-inner' );
+			var initOverlay = document.getElementById( 'init-overlay' );
+			var initDetails = document.getElementById( 'init-details' );
+			
+			var frameHistory = new ValueGraph( 120 );
+			frameHistory.hide();
+			
+			
+			//var playlistWrapper = document.getElementById( 'playlist-panel' );
+			//var playlistStats = document.getElementById( 'playlist-stats' );
+			//var playlist = document.getElementById( 'playlist' );
+			
+
+
+			var hex2 = /^[\da-f]{2}$/i;
+			var hex4 = /^[\da-f]{4}$/i;
+			window.unescape = unescape || function unescape(string) 
+			{
+				var str = string;
+				var result = '';
+				var length = str.length;
+				var index = 0;
+				var chr, part;
+				while (index < length)
+				{
+					chr = str.charAt(index++);
+					if (chr === '%') {
+						if (str.charAt(index) === 'u') 
+						{
+							part = str.slice(index + 1, index + 5);
+							if ( hex4.exec(part))
+							{
+								result += String.fromCharCode(parseInt(part, 16));
+								index += 5;
+								continue;
+							}
+						} else {
+							part = str.slice(index, index + 2);
+							if (hex2.exec(part)) 
+							{
+								result += String.fromCharCode(parseInt(part, 16));
+								index += 2;
+								continue;
+							}
+						}
+					}
+					result += chr;
+				} 
+				return result;
+			}
+			
+
+			var wpCounter = 0;
+			function myWallpaper() {
+				
+				var self = this;
+				
+				this.idx = ++wpCounter;
+				this.width = 0;
+				this.height = 0;
+				this.ratioX = 16;
+				this.ratioY = 9;
+				this.cx = 0;
+				this.cy = 0;
+				
+				this.translateX = 0;
+				this.translateY = 0;
+				this.imageWidth = 100;
+				this.imageHeight = 100;
+				this.marginLeft = 0;
+				this.marginRight = 0;
+				this.marginTop = 0;
+				this.marginBottom = 0;
+				
+				this.skewX = 0;
+				this.skewY = 0;
+				this.rotateX = 0;
+				this.rotateY = 0;
+				this.rotateZ = 0;
+				this.perspectiveFactor = 60;
+				
+				this.backgroundImage = '';
+				this.backgroundSize = 'cover';
+				this.backgroundColor = 'black';
+				
+				this.borderWidth1 = 0;
+				this.borderColor1 = 'black';
+				this.borderWidth2 = 0;
+				this.borderColor2 = 'white';
+				this.borderRadius = 0;
+			
+				this.images = [];
+				this.imageFolder = '';
+				this.imageFolderChanged = false;
+				this.imageSize = 'cover';
+				this.imagePanning = 0.5;
+				this.imagePanningHorizontal = 'alternate';
+				this.imagePanningVertical = 'alternate';
+				this.imagePrev = '';
+				this.imageCurrent = '';
+				this.imageNext = '';
+				
+				this.weBeforePaused = false;
+				
+				this.controlsOffset = { top: 0, right: 0, bottom: 0, left: 0 };
+				this.controls = new controls();
+				this.controls.onPlay = function() { 
+					//console.error( 'play' + ' -> ' + ( self.fadeToNextImageTimeout ? 'resume' : 'null' ) ); 
+					self.play();
+					/*
+					self.pauseAfterTransition = false;
+					if( self.fadeToNextImageTimeout ) self.fadeToNextImageTimeout.resume();
+					slideshow.play();*/
+				 }
+				this.controls.onPause = function() { 
+					//console.error( 'pause' + ' -> ' + ( self.fadeToNextImageTimeout ? 'pause' : 'null' ) );
+					self.pause();
+					/*
+					self.pauseAfterTransition = false;
+					if( self.fadeToNextImageTimeout ) self.fadeToNextImageTimeout.pause();
+					slideshow.pause(); */
+					//console.error( 'pause2 ' + JSON.stringify( slideshow.paused ) );
+				}
+				
+				this.controls.onPrev = function() { 
+					//console.error( 'prev' ); 
+					
+					
+					var pause = slideshow.paused || self.pauseAfterTransition;
+					var moveToCurrent = slideshow.inTransition && slideshow.transition ;
+					
+					self.cancelQueueDisplayNext();
+					slideshow.cancelPreload();
+					
+					if( pause ) slideshow.pause();
+					if( moveToCurrent ) slideshow.finishTransition();
+					if( !moveToCurrent ) {
+						self.controls.play();					
+						self.pauseAfterTransition = pause;
+						//console.log( 'pause after : ' + JSON.stringify( pause ) );
+					}
+					
+					if( !moveToCurrent ) {
+						var idx = self.playlist.indexInPlaylist( self.imageCurrent );
+						self.playlist.setCurrentIndex( idx - 1 );
+						//getFileAt
+						self.imageNext = self.playlist.getCurrentFile();
+						self.playlist.markNextInPlaylist( self.imageNext );
+						self.triggerNext( true );
+					}
+				}
+				
+				this.controls.onNext = function() { 
+					//console.error( 'next' );  
+					
+					var pause = slideshow.paused || self.pauseAfterTransition;
+					var moveToCurrent = slideshow.inTransition && slideshow.transition ;
+					
+					self.cancelQueueDisplayNext();
+					slideshow.cancelPreload();
+					
+					if( pause ) slideshow.pause();
+					if( moveToCurrent ) slideshow.finishTransition();
+					if( !moveToCurrent ) {
+						self.controls.play();					
+						self.pauseAfterTransition = pause;
+						//console.log( 'pause after : ' + JSON.stringify( pause ) );
+					}
+					
+					if( !moveToCurrent ) {
+						//console.log( 'move to next' );
+						var idx = self.playlist.indexInPlaylist( self.imageNext );
+						self.playlist.setCurrentIndex( idx );
+						//getFileAt
+						self.imageNext = self.playlist.getCurrentFile();
+						self.playlist.markNextInPlaylist( self.imageNext );
+						self.triggerNext( true );
+					}
+				}
+				
+				this.controls.onFirst = function() { 
+					
+					var pause = slideshow.paused || self.pauseAfterTransition;
+					var moveToCurrent = slideshow.inTransition && slideshow.transition ;
+					
+					self.cancelQueueDisplayNext();
+					slideshow.cancelPreload();
+					
+					if( pause ) slideshow.pause();
+					if( moveToCurrent ) slideshow.finishTransition();
+					if( !moveToCurrent ) {
+						self.controls.play();					
+						self.pauseAfterTransition = pause;
+						//console.log( 'pause after : ' + JSON.stringify( pause ) );
+					}
+					
+					if( !moveToCurrent ) {
+						self.playlist.setCurrentIndex( 0 );
+						self.imageNext = self.playlist.getCurrentFile();
+						self.playlist.markNextInPlaylist( self.imageNext );
+						self.triggerNext( true );
+					}
+				}
+				
+				this.controls.onLast = function() {
+					
+					var pause = slideshow.paused || self.pauseAfterTransition;
+					var moveToCurrent = slideshow.inTransition && slideshow.transition ;
+					
+					self.cancelQueueDisplayNext();
+					slideshow.cancelPreload();
+					
+					if( pause ) slideshow.pause();
+					if( moveToCurrent ) slideshow.finishTransition();
+					if( !moveToCurrent ) {
+						self.controls.play();					
+						self.pauseAfterTransition = pause;
+						//console.log( 'pause after : ' + JSON.stringify( pause ) );
+					}
+					
+					if( !moveToCurrent ) {
+						self.playlist.setCurrentIndex( self.playlist.length() - 1 );
+						self.imageNext = self.playlist.getCurrentFile();
+						self.playlist.markNextInPlaylist( self.imageNext );
+						self.triggerNext( true );
+					}
+				}
+				
+				this.controls.onPlaylist = function( b )
+				{
+					if( b )
+						self.playlist.show();
+					else
+						self.playlist.hide();
+				}
+				
+				this.controls.onFade = function( opacity )
+				{
+					if( slideshow.useOpacity ) {
+						slideshow.filenameOpacity( opacity );
+					}
+					else {
+						if( slideshow.isFilenameVisible() ) {
+							slideshow.filenameOpacity( 1 );
+						}
+						else {
+							slideshow.filenameOpacity( 0 );
+						}
+					}
+				}
+				
+				
+				this.controls.setLayout( 'top' );
+				this.controls.show();
+				
+				window.addEventListener('mousemove', function(event){
+					var  x = event.clientX;
+					var  y = event.clientY;
+					
+					var sw = window.innerWidth;
+					var sh = window.innerHeight;
+					
+					if( y >= 0 && y < 40 + wp.controlsOffset.top  ) {
+						var cw = 240;
+						var ch = 40;
+						wp.controls.setLayout( 'top' );
+						wp.controls.show();
+						wp.controls.setPosition( sw/2 - cw/2 , 0 + wp.controlsOffset.top );
+					}
+					else if( y > sh - 40 - wp.controlsOffset.bottom && y < sh ) {
+						var cw = 240;
+						var ch = 40;
+						wp.controls.setLayout( 'bottom' );
+						wp.controls.show();
+						wp.controls.setPosition( sw/2 - cw/2, sh - ch - wp.controlsOffset.bottom );
+					}
+					else if( x >= 0 && x < 40 + wp.controlsOffset.left ) {
+						var cw = 40;
+						var ch = 240;
+						wp.controls.setLayout( 'left' );
+						wp.controls.show();
+						wp.controls.setPosition( 0 + wp.controlsOffset.left, sh / 2 - ch/2 );
+					}
+					else if( x > sw - 40 - wp.controlsOffset.right && x < sw ) {
+						var cw = 40;
+						var ch = 240;
+						wp.controls.setLayout( 'right' );
+						wp.controls.show();
+						wp.controls.setPosition( sw - cw - wp.controlsOffset.right, sh / 2 - ch/2 );
+					}
+					else {
+						wp.controls.hide();
+					}
+					//window.log.appendWarn( e );
+					//window.log.appendWarn( e.screenX + ' ' + e.screenY );
+				} );
+				
+				window.addEventListener('mouseout', function(event){
+					wp.controls.hide();
+				} );
+				//document.onmousemove  = function(event){
+				//	console.error( 'mousemove' );
+					//var  x = e.clientX;
+					//var  y = e.clientY;
+					//this.controls.setPosition( x, y );
+					//window.log.appendWarn( e );
+					//window.log.appendWarn( e.screenX + ' ' + e.screenY );
+				//};
+				
+				//document.onclick = function(event){
+				//	console.error( 'click' );
+					//window.log.appendWarn( e );
+					//window.log.appendWarn( e.screenX + ' ' + e.screenY );
+				//};
+				
+				
+				
+				this.playlist = new playlist();
+				this.controls.showPlaylist();
+				this.playlist.onSelect = function( file ) 
+				{ 
+					//console.error( 'on select' ); 
+					
+					var pause = slideshow.paused || self.pauseAfterTransition;
+					var moveToCurrent = slideshow.inTransition && slideshow.transition ;
+					
+					self.cancelQueueDisplayNext();
+					slideshow.cancelPreload();
+					
+					if( pause ) slideshow.pause();
+					if( moveToCurrent ) slideshow.finishTransition();
+					if( !moveToCurrent ) {
+						self.controls.play();					
+						self.pauseAfterTransition = pause;
+						//console.log( 'pause after : ' + JSON.stringify( pause ) );
+					}
+					
+					if( !moveToCurrent ) {
+						self.imageNext = file;
+						var idx = self.playlist.indexInPlaylist( self.imageNext );
+						self.playlist.setCurrentIndex( idx );
+						//getFileAt
+						self.imageNext = self.playlist.getCurrentFile();
+						self.playlist.markNextInPlaylist( self.imageNext, true );
+						self.triggerNext( true );
+					}
+				}
+				
+				this.playlist.onShow = function()
+				{
+					
+				}
+				
+				this.playlist.onHide = function()
+				{
+					
+				}
+				
+				this.playlistType = '';
+				
+				//this.currentPlaylist = [];
+				//this.fullPlaylist = [];
+				
+				this.validTransitions = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39];
+				this.lastChangedTransition = -1;
+				
+				
+				this.disableTransitions = false;
+				this.transitionDuration = 5000;
+				this.imageDisplayDuration = 15000;
+				this.imageDurationMultiplier = 1;
+				this.requiresTrigger = true;
+				
+				this.fadeToNextImageTimeout = null;
+				this.lastFileInput = -1000000;
+				this.first = true;
+				this.initialized = false;
+				this.initTimeout = null;
+				this.initTimeout2 = null;
+				
+				this.minDetailFactor = 1;
+				this.maxDetailFactor = 1;
+				
+				this.pauseAfterTransition = false;
+				
+				this.triggerPlayListUpdate = new delayed( function() { self.updatePlaylistIfNeeded(); }, 200 );
+				this.triggerResetFilenameOpacity = new delayed( function() { self.controls.onFade( self.controls.getOpacity() ); }, 5000 );
+				
+				this.playlistOverflow = false;
+				
+				
+				
+				slideshow.onPreloadSuccess = function( img )
+				{
+					//console.log( 'preload success : '  + JSON.stringify( self.first ) + ' / ' +  JSON.stringify( slideshow.paused ) );
+					if( self.first ) {
+						//elf.fadeToNextImage();
+						self.first = false;
+						self.fadeToNextImage();
+					}
+					else {
+						self.queueDisplayNext();
+					}
+				};
+				
+				slideshow.onPreloadFailed = function( img )
+				{
+					
+					//console.log( 'preload failed' );
+					slideshow.onPreloadSuccess( img );
+					return;
+					/*
+					this.cancelQueueDisplayNext();
+					
+					setTimeout( function() {
+						slideshow.onTransitionEnd();
+					}, 100 );
+					*/
+				};
+				slideshow.onTransitionStart = function()
+				{
+					//self.imageNext = self.playlist.getNextFile();
+					try {
+						//self.playlist.markCurrentInPlaylist( self.playlist.getCurrentFile() );
+						//self.imageNext = ;
+						//self.playlist.markNextInPlaylist( self.playlist.getNextFile() );
+					}
+					catch( ex ) {
+						console.warn( ex.message );
+					}
+					//console.log( 'onTransitionStart' );
+				};
+				slideshow.onTransitionEnd = function()
+				{
+					slideshow.img1WrapperInner.style.mask = '';
+					slideshow.img2WrapperInner.style.mask = '';
+					//console.log( 'onTransitionEnd : ' + ( JSON.stringify( self.pauseAfterTransition ) ) );
+					
+					self.imagePrev = self.imagePrev == self.imageCurrent ? self.imagePrev : self.imageCurrent;
+					self.imageCurrent = self.playlist.getCurrentFile();
+					self.playlist.markCurrentInPlaylist( self.imageCurrent );
+					//if( self.playlist.isCurrentLastImage() && self.playlistType = 'random' ) {
+						//self.playlist.renewPlaylist( self.playlistType );
+					///}
+					
+					self.imageNext = self.playlist.getNextFile();
+					self.playlist.markNextInPlaylist( self.imageNext );
+					
+					self.preloadNextImage();
+					
+					
+					if( self.pauseAfterTransition )
+					{
+						self.controls.pause();
+						self.pauseAfterTransition = false;
+					}
+					else {
+						
+					}
+				};
+				slideshow.onTransitionProgress = function( f )
+				{
+					self.controls.setProgress( -f );
+				}
+			};			
+			
+			myWallpaper.prototype = {
+				/**
+				 * init wallpaper
+				 **/
+				init: function( wp ) {
+					this.resize( wp ); 
+				
+					this.setTransform( this.width * this.perspectiveFactor/50, 
+										this.translateX, this.translateY,
+										this.skewX, this.skewY, 
+										this.rotateX, this.rotateY, this.rotateZ );
+					this.setMargins( this.marginLeft, this.marginRight, this.marginTop, this.marginBottom );
+					this.setBackground( this.backgroundImage, this.backgroundColor, this.backgroundSize );
+					
+					this.setBorder( this.borderWidth1, this.borderWidth2, this.borderColor1, this.borderColor2, this.borderRadius );
+					this.init2();
+				},
+				init2: function(  ) {
+					if( !this.initialized ) {
+						var self = this;
+						if( this.initTimeout ) {
+							clearTimeout( this.initTimeout );
+							this.initTimeout = null;
+						}
+						this.resize( wp ); 
+						this.initTimeout = setTimeout( function() {
+							self.init3();
+						}, 500 );				
+					}
+				},
+				init3: function(  ) {
+					var self = this;
+					if( this.initTimeout2 ) {
+						clearTimeout( this.initTimeout2 );
+						this.initTimeout2 = null;
+					}
+					this.resize( wp ); 
+					
+					this.initTimeout2 = setTimeout( function() {
+						self.initialized = true;
+						self.resize( wp ); // resize (re)inits all rendering stuff
+						//console.log( "init2" );
+						self.preloadNextImage();
+						
+						initOverlay.style.display = 'none';
+					}, 500 );		
+				},
+				setPlaylistType: function( playlistType )
+				{
+					if( this.playlistType != playlistType )
+					{
+						this.playlistType = playlistType;
+						
+						if( !this.initialized ) return;
+						
+						this.playlist.renewPlaylist( this.playlistType );
+						this.imageNext = this.playlist.getNextFile();
+						this.playlist.markNextInPlaylist( this.imageNext );
+						this.triggerNext( true );
+						//this.updatePlaylist();
+						//this.controls.onFirst();
+					}
+				},
+				updatePlaylistIfNeeded: function()
+				{ 
+					if( this.folderChanged )
+					{						
+						this.playlist.renewPlaylist( this.playlistType );
+						this.folderChanged = false;
+						this.imageNext = this.playlist.getNextFile();
+						this.playlist.markNextInPlaylist( this.imageNext );
+						this.triggerNext( true );
+					}
+					else {
+                        // renumber items
+						this.playlist.renumberPlaylist();
+					}
+					
+					//console.log( 'playlist has been updated' );
+					//this.updatePlaylist();
+				},
+				preloadNextImage: function()
+				{
+					try {
+						if( !this.initialized ) return;
+						if( this.triggerNextTimeout ) return;
+						
+						this.cancelQueueDisplayNext();
+						
+						this.updatePlaylistIfNeeded();
+						
+						// sloppiest preload ever
+						if( this.playlist.hasFiles() ) 
+						{
+							imgWrapper.className = 'has-folder';
+							
+							
+							slideshow.preloadNextImage( this.imageNext );							
+							
+						}
+						else {
+							imgWrapper.className = '';
+						}
+					}
+					catch( ex )
+					{
+						console.error( ex.message );
+					}
+				},
+				/**
+				 * queing fadeToNextImage
+				 **/
+				cancelQueueDisplayNext: function()
+				{
+					if( this.fadeToNextImageTimeout ) {
+						this.fadeToNextImageTimeout.cancel();
+						this.fadeToNextImageTimeout = null;
+					}
+				},
+				queueDisplayNext: function()
+				{
+					//console.log( 'queueDisplayNext' );
+					var self = this;	
+					this.cancelQueueDisplayNext();
+					
+					// requeue
+					this.fadeToNextImageTimeout = new delayed( function() {
+						// end of playlist, moving to next without user interaction, so  renew playlist, preload quickly and start transition
+						if( self.playlist.isCurrentLastImage() && self.playlistType == 'random' ) {
+							self.playlist.renewPlaylist( self.playlistType );
+							self.imageNext = self.playlist.getNextFile();
+							self.playlist.markNextInPlaylist( self.imageNext );
+							self.triggerNext( true );
+							return;
+						}
+						self.fadeToNextImage();
+					}, this.imageDisplayDuration * this.imageDurationMultiplier );	
+					
+					this.fadeToNextImageTimeout.onProgress = function( f ) 
+					{
+						self.controls.setProgress( f );
+					}
+					
+					this.fadeToNextImageTimeout.trigger();
+					if( slideshow.paused ) {
+						console.error( "SHOULD PAUSE NOW? NEVER SEEMS TO :(" );
+					}
+				},				
+				
+				/**
+				 * fadeToNextImage
+				 **/
+				fadeToNextImage: function()
+				{
+					try {
+						if( slideshow.preload.src && slideshow.preload.src != 'file:///') {
+						//if( this.currentPlaylist.length > 0 ) {
+							//var nextImage = this.currentPlaylist.shift();
+							//console.error( 'fadeToNextImage2' );
+							
+							this.imagePrev = this.imagePrev == this.imageCurrent ? this.imagePrev : this.imageCurrent;
+							this.imageCurrent = this.imageNext;
+							this.playlist.markFileAsTransitionTarget( this.imageCurrent );
+							this.playlist.setCurrentIndex( this.playlist.indexInPlaylist( this.imageCurrent )  );
+							
+							this.imageNext = this.playlist.getNextFile();
+							this.playlist.markNextInPlaylist( this.imageNext );
+							
+							
+							if( !this.imageCurrent ) {
+								//console.error( "no current image, move to next" );
+								this.requiresTrigger = true;
+								this.triggerNext( true );
+								return;
+							}
+							
+							var detailMin = Math.min( this.minDetailFactor, this.maxDetailFactor );
+							var detailMax = Math.min( this.minDetailFactor, this.maxDetailFactor );
+							var detailFactor = detailMin + Math.floor( Math.random() * ( detailMax - detailMin ) );
+							if( this.lastChangedTransition >= 0 ) {
+								var tr = transitionFactory.create(	[this.lastChangedTransition],
+																	this.disableTransitions ? 0 : this.transitionDuration, 
+																	Math.ceil( this.ratioX ) * detailFactor, 
+																	Math.ceil( this.ratioY ) * detailFactor );
+								this.lastChangedTransition = -1;
+							}
+							else {
+								var tr = transitionFactory.create(	this.validTransitions,
+																	this.disableTransitions ? 0 : this.transitionDuration, 
+																	Math.ceil( this.ratioX ) * detailFactor, 
+																	Math.ceil( this.ratioY ) * detailFactor );
+							}
+							
+							var transitionDuration = this.disableTransitions ? 0 : this.transitionDuration * 2;
+							var displayDuration = this.imageDisplayDuration * this.imageDurationMultiplier + transitionDuration;
+			
+							if( Math.random() >= 0.5 || this.imagePrev == '' ) {
+								slideshow.startFadeIn( tr, this.imagePanning, displayDuration, this.imagePanningHorizontal, this.imagePanningVertical );
+							}
+							else {
+								slideshow.startFadeOut( tr, this.imagePanning, displayDuration, this.imagePanningHorizontal, this.imagePanningVertical );
+							}
+							this.requiresTrigger = false;
+						}
+						else {
+							this.requiresTrigger = true;
+						}
+					}
+					catch( ex )
+					{
+						console.error( ex.message );
+					}
+				},
+				triggerNext: function( bool )
+				{
+					//console.error( 'triggerNext' );
+					if( typeof bool === 'undefined' ) bool = false;
+					
+					if( this.requiresTrigger || bool )
+					{
+						//console.log( "triggerNext" );
+						this.cancelQueueDisplayNext();
+						this.first = true;
+						this.preloadNextImage();
+						this.first = true;
+						/*
+						var self = this;
+						this.nextImageTimeout = setTimeout( function() {
+							self.fadeToNextImage();
+						}, 500 );*/
+					}
+				},
+				setMargins: function( l, r, t, b )
+				{
+					imgWrapper.style.left = Math.floor( l * this.width/100 ) + 'px';
+					imgWrapper.style.right = Math.floor( r * this.width/100 ) + 'px';
+					imgWrapper.style.top = Math.floor( t * this.height/100 ) + 'px';
+					imgWrapper.style.bottom = Math.floor( b * this.height/100 ) + 'px';
+					
+					this.updateRatio();
+					if( this.initialized ) 
+						slideshow.repositionImages();
+				},
+				setTransform: function( perspective, tx, ty, sx, sy, rx, ry, rz )
+				{
+					imgWrapper.style.transform = 'perspective( ' + perspective.toFixed(0) + 'px ) translateX('+tx.toFixed(0)+'px) translateY('+ty.toFixed(0)+'px) skewX('+sx.toFixed(0)+'deg) skewY('+sy.toFixed(0)+'deg) rotateX('+rx.toFixed(0)+'deg) rotateY('+ry.toFixed(0)+'deg) rotateZ('+rz.toFixed(0)+'deg)';
+					document.body.style.transform = 'perspective( ' + perspective.toFixed(0) + 'px )';
+					
+					if( this.initialized ) 
+						slideshow.repositionImages();
+				},
+				setBackground: function( image, color, size )
+				{
+					document.body.style.background = color + ' ' + ( image ? (' url("file:///' + fixFilename( image ) + '") center center no-repeat') : '' );
+					document.body.style.backgroundSize = size;
+				},
+				setBorder: function( w1, w2, c1, c2, r )
+				{
+					var bgCol = document.body.style.backgroundColor;
+					//if( w1 == 0 && w2 > 0 ) bgCol = c2;
+					//else if( w2 == 0 && w1 > 0 ) bgCol = c1;
+					//else if( w2 == 0 && w1 == 0 ) bgCol = document.body.style.backgroundColor;
+					//img1.style.backgroundColor = bgCol;
+					//img2.style.backgroundColor = bgCol;
+					slideshow.img1bg.setAttributeNS( null, 'fill', bgCol );
+					slideshow.img2bg.setAttributeNS( null, 'fill', bgCol );
+					slideshow.img1Wrapper.style.borderRadius = 0;
+					slideshow.img2Wrapper.style.borderRadius = 0;
+
+					imgInner.style.border = w1 == 0 ? 'none' : w1 + 'px solid ' + c1;
+					imgInner.style.borderRadius = (r>=1) ? (r) + 'px' : '0';
+					imgInner.style.background = bgCol; // + " url( 'bg.png' ) center center no-repeat";
+                    
+					imgWrapper.style.border = w2 == 0 ? 'none' : w2 + 'px solid ' + c2;
+					imgWrapper.style.borderRadius = (r>=1) ? (r+w2)  + 'px' : '0';
+					imgWrapper.style.backgroundColor = w1 > 0 ? c1 : bgCol; 
+					
+					if( this.initialized ) 
+						slideshow.repositionImages();
+				},
+				/**
+				 * render frame 
+				 **/
+				render: function( wp, timeDiff, frameNr )
+				{
+					
+					frameHistory.append( timeDiff );
+					frameHistory.updateGraph();
+					var expectedInterval = wp.getTargetFrameInterval();
+					if( timeDiff > expectedInterval * 3 )
+					{
+						return;
+					}
+					
+					if( !slideshow.update( timeDiff ) )
+					{
+						//var tr = new transition();
+						//tr.initialize( 1000 );
+						//tr.addRectAnimation( 0.5, 0.5, 0.001, 0.001, 0, 0, 1, 1 );
+						//tr.update( 0 );
+						//slideshow.startFadeIn( 'img2.jpg', tr );
+					}
+				},				
+				/**
+				 * render area resized.. re-init everything that needs it
+				 **/
+				resize: function( sender ) 
+				{
+					if( !sender ) return;
+					
+					this.width = sender.width;
+					this.height = sender.height;
+					
+					
+					this.updateRatio();
+					this.cx = this.width/2;
+					this.cy = this.height/2;
+				},
+				/**
+				 * wallpaper engine paused 
+				 **/
+				onWePause: function( sender, paused )
+				{
+					if( paused ) {
+						this.weBeforePaused = slideshow.paused;
+						this.pause();
+					}
+					else if( !this.weBeforePaused ) 
+					{
+						this.play();
+					}
+				},
+				play: function()
+				{
+					//console.error( 'play' + ' -> ' + ( self.fadeToNextImageTimeout ? 'resume' : 'null' ) ); 
+					this.pauseAfterTransition = false;
+					if( this.fadeToNextImageTimeout ) this.fadeToNextImageTimeout.resume();
+					slideshow.play();
+				},
+				pause: function()
+				{
+					//console.error( 'pause' + ' -> ' + ( self.fadeToNextImageTimeout ? 'pause' : 'null' ) );
+					this.pauseAfterTransition = false;
+					if( this.fadeToNextImageTimeout ) this.fadeToNextImageTimeout.pause();
+					slideshow.pause(); 
+					//console.error( 'pause2 ' + JSON.stringify( slideshow.paused ) );
+				},
+				updateRatio: function() 
+				{
+					var ratio = reduce( imgWrapper.clientWidth, imgWrapper.clientHeight );
+					if( ratio[ 0 ] > 10 || ratio[ 1 ] > 10 ) {
+						if( ratio[ 0 ] > ratio[ 1 ] ) {
+							ratio[ 1 ] = 10 / ratio[0] * ratio[1];
+							ratio[ 0 ] = 10;
+						}
+						else {
+							ratio[ 0 ] = 10 / ratio[1] * ratio[0];
+							ratio[ 1 ] = 10;
+						}
+					}
+					else {
+						if( ratio[ 0 ] < 10 && ratio[ 1 ] < 10 )
+						{
+							//ratio[ 0 ] *= 2;
+							//ratio[ 1 ] *= 2;
+						}
+					}
+					this.ratioX = ratio[0];
+					this.ratioY = ratio[1];
+				},
+				setFilenameLinkedToControls: function( b )
+				{
+					slideshow.filenameUseOpacity( b );
+					if( b ) slideshow.filenameOpacity( this.controls.getOpacity() );
+				},
+				setFilenameLocation1: function( val )
+				{
+					slideshow.positionFilename1( val );
+					slideshow.positionFilename2( val );
+					
+					slideshow.filenameOpacity( 1 );
+					this.triggerResetFilenameOpacity.trigger();
+				},
+				setFilenameOffsetX: function( val )
+				{
+					slideshow.filenameOffsetX( val );
+					
+					slideshow.filenameOpacity( 1 );
+					this.triggerResetFilenameOpacity.trigger();
+				},
+				setFilenameOffsetY: function( val )
+				{
+					slideshow.filenameOffsetY( val );
+					
+					slideshow.filenameOpacity( 1 );
+					this.triggerResetFilenameOpacity.trigger();
+				},
+				setFilenameFont: function( val )
+				{
+					slideshow.filenameFont( val );
+					
+					slideshow.filenameOpacity( 1 );
+					this.triggerResetFilenameOpacity.trigger();
+				},
+				setFilenameSize: function( val )
+				{
+					slideshow.filenameSize( val );
+					
+					slideshow.filenameOpacity( 1 );
+					this.triggerResetFilenameOpacity.trigger();
+				},
+				setFilenameBold: function( val )
+				{
+					slideshow.filenameBold( val );
+					
+					slideshow.filenameOpacity( 1 );
+					this.triggerResetFilenameOpacity.trigger();
+				},
+				setFilenameFill: function( val )
+				{
+					slideshow.filenameColor( val );
+					
+					slideshow.filenameOpacity( 1 );
+					this.triggerResetFilenameOpacity.trigger();
+				},
+				setFilenameStrokeWidth: function( val )
+				{
+					slideshow.filenameStrokeWidth( val );
+					
+					slideshow.filenameOpacity( 1 );
+					this.triggerResetFilenameOpacity.trigger();
+				},
+				setFilenameStroke: function( val )
+				{
+					slideshow.filenameStrokeColor( val );
+					
+					slideshow.filenameOpacity( 1 );
+					this.triggerResetFilenameOpacity.trigger();
+				},
+				setFilenameShadowColor: function( val )
+				{
+					slideshow.filenameShadowColor( val );
+					
+					slideshow.filenameOpacity( 1 );
+					this.triggerResetFilenameOpacity.trigger();
+				},
+				setFilenameShadowX: function( val )
+				{
+					slideshow.filenameShadowX( val );
+					
+					slideshow.filenameOpacity( 1 );
+					this.triggerResetFilenameOpacity.trigger();
+				},
+				setFilenameShadowY: function( val )
+				{
+					slideshow.filenameShadowY( val );
+					
+					slideshow.filenameOpacity( 1 );
+					this.triggerResetFilenameOpacity.trigger();
+				},
+				setFilenameShadowSize: function( val )
+				{
+					slideshow.filenameShadowSize( val );
+					
+					slideshow.filenameOpacity( 1 );
+					this.triggerResetFilenameOpacity.trigger();
+				},
+                setBgImageVisibility: function( val )
+                {
+                    slideshow.setBackgroundImageVisible( val );
+                },
+                setBgImageBlur: function( val )
+                {   
+                    slideshow.setBackgroundImageBlur( val );
+                },
+                setBgImageBrightness: function( val )
+                {
+                    slideshow.setBackgroundImageBrightness( val );
+                },
+                setBgImageContrast: function( val )
+                {
+                    slideshow.setBackgroundImageContrast( val );
+                },
+                setBgImageSaturation: function( val )
+                {
+                    slideshow.setBackgroundImageSaturation( val );
+                },
+                setBgImageHueAdjustment: function( val )
+                {
+                    slideshow.setBackgroundImageHueAdjustment( val );
+                },
+                setBgImageScale: function( val )
+                {
+                    slideshow.setBackgroundImageScale( val );
+                },
+                setBgImagePanning: function( val )
+                {
+                    slideshow.setBackgroundImagePanning( val );
+                },
+
+				applyGeneralProperties: function(wp, properties)
+				{
+				},
+				applyUserProperties: function( wp, properties )
+				{
+					var goToNextImage = false;
+					/* process timers */
+					if( properties.imageDuration ) {
+						this.imageDisplayDuration  = Math.max( 1, Math.min( 300, parseInt( properties.imageDuration.value ))) * 1000;
+						goToNextImage = true;
+					}
+					if( properties.imageMultiplier ) {
+						this.imageDurationMultiplier  = Math.max( 1, Math.min( 3, parseInt( properties.imageMultiplier.value ))) - 1;
+						this.imageDurationMultiplier = Math.pow( 60, this.imageDurationMultiplier );
+						goToNextImage = true;
+					}
+					if( properties.customSize ) {
+						slideshow.imageSize = this.imageSize = properties.customSize.value;
+						
+						//slideshow.img1Wrapper.style.backgroundSize = this.imageSize;
+						//slideshow.img2Wrapper.style.backgroundSize = this.imageSize;
+						//goToNextImage = true;
+					}
+					if( properties.transitionDuration ) {
+						this.transitionDuration  = Math.max( 1, Math.min( 15000, parseInt( properties.transitionDuration.value )));
+					}
+					if( properties.disableTransitions ) {
+						this.disableTransitions = properties.disableTransitions.value ? true : false;
+					}
+					
+					if( properties.transitionDetailMin )
+					{
+						this.minDetailFactor = Math.max( 1, Math.min( 4, parseInt( properties.transitionDetailMin.value ) ) );
+					}
+					if( properties.transitionDetailMax )
+					{
+						this.maxDetailFactor = Math.max( 1, Math.min( 4, parseInt( properties.transitionDetailMax.value ) ) );
+					}
+					
+					/* process margins */
+					var marginChanged = false;
+					if( properties.imageWidth ) {
+						this.imageWidth  = Math.max( 1, Math.min( 1000, parseInt( properties.imageWidth.value )))/10;
+						this.marginLeft = (100-this.imageWidth)/2;
+						this.marginRight = (100-this.imageWidth)/2;
+						marginChanged = true;
+					}
+					if( properties.imageHeight ) {
+						this.imageHeight  = Math.max( 1, Math.min( 1000, parseInt( properties.imageHeight.value )))/10;
+						this.marginTop = (100-this.imageHeight)/2;
+						this.marginBottom = (100-this.imageHeight)/2;
+						marginChanged = true;
+					}
+					/*
+					if( properties.marginLeft ) {
+						this.marginLeft  = Math.max( 0, Math.min( 100, parseInt( properties.marginLeft.value )));
+						marginChanged = true;
+					}
+					if( properties.marginRight ) {
+						this.marginRight  = Math.max( 0, Math.min( 100, parseInt( properties.marginRight.value )));
+						marginChanged = true;
+					}
+					if( properties.marginTop ) {
+						this.marginTop  = Math.max( 0, Math.min( 100, parseInt( properties.marginTop.value )));
+						marginChanged = true;
+					}
+					if( properties.marginBottom ) {
+						this.marginBottom  = Math.max( 0, Math.min( 100, parseInt( properties.marginBottom.value )));
+						marginChanged = true;
+					}*/
+					
+					if( marginChanged ) {
+						if( this.marginLeft > 100 - this.marginRight ) {
+							var tmp = this.marginLeft;
+							this.marginLeft = 100 - this.marginRight;
+							this.marginRight = 100 - tmp;
+						}
+						// avoid 0 width
+						if( this.marginRight + this.marginLeft >= 99.9 ) this.marginRight + 0.01;
+						
+						if( this.marginTop > 100 - this.marginBottom )
+						{
+							var tmp = this.marginTop;
+							this.marginTop = 100 - this.marginBottom;
+							this.marginBottom = 100 - tmp;
+						}
+						// avoid 0 height
+						if( this.marginTop + this.marginBottom >= 99.9 ) this.marginBottom + 0.01;
+						
+						this.setMargins( this.marginLeft, this.marginRight, this.marginTop, this.marginBottom );
+					}
+					
+					/* skew/rotate/perspective transform */
+					var transformChanged = false;
+					if( properties.translateX ) {
+						this.translateX  = Math.max( -1000, Math.min( 1000, parseInt( properties.translateX.value )))/1000 * this.width/2;
+						transformChanged = true;
+					}
+					if( properties.translateY ) {
+						this.translateY  = Math.max( -1000, Math.min( 1000, parseInt( properties.translateY.value )))/1000 * this.height/2;
+						transformChanged = true;
+					}
+					if( properties.skewX ) {
+						this.skewX  = Math.max( -90, Math.min( 90, parseInt( properties.skewX.value )));
+						transformChanged = true;
+					}
+					if( properties.skewY ) {
+						this.skewY  = Math.max( -90, Math.min( 90, parseInt( properties.skewY.value )));
+						transformChanged = true;
+					}
+					if( properties.rotateX ) {
+						this.rotateX  = Math.max( -90, Math.min( 90, parseInt( properties.rotateX.value )));
+						transformChanged = true;
+					}
+					if( properties.rotateY ) {
+						this.rotateY  = Math.max( -90, Math.min( 90, parseInt( properties.rotateY.value )));
+						transformChanged = true;
+					}
+					if( properties.rotateZ ) {
+						this.rotateZ  = Math.max( -90, Math.min( 90, parseInt( properties.rotateZ.value )));
+						transformChanged = true;
+					}
+					if( properties.perspectiveFactor ) {
+						this.perspectiveFactor  = (Math.max( 1, Math.min( 100, parseInt( properties.perspectiveFactor.value ))));
+						transformChanged = true;
+					}
+					if( transformChanged )
+					{
+						this.setTransform( this.width * this.perspectiveFactor/50, 
+											this.translateX, this.translateY,
+											this.skewX, this.skewY, 
+											this.rotateX, this.rotateY, this.rotateZ );
+					}
+					
+					/* background */
+					var updateBackground = false;
+					if( properties.backgroundImage ) {
+						this.backgroundImage = properties.backgroundImage.value;
+						updateBackground = true;
+					}
+					if( properties.backgroundSize ) {
+						this.backgroundSize = properties.backgroundSize.value;
+						updateBackground = true;
+					}
+					if( properties.backgroundColor ) {						
+			            var backgroundColor = properties.backgroundColor.value.split(' ');
+			            backgroundColor = backgroundColor.map(function(c) { return Math.ceil(c * 255); });
+			            this.backgroundColor = 'rgb(' + backgroundColor + ')';		
+						updateBackground = true;	            	
+					}
+					
+					if( updateBackground ) {
+						this.setBackground( this.backgroundImage, this.backgroundColor, this.backgroundSize );
+					}
+				
+					/* border */
+					var updateBorder = false;
+					if( properties.borderColor1 ) {						
+			            var borderColor1 = properties.borderColor1.value.split(' ');
+			            borderColor1 = borderColor1.map(function(c) { return Math.ceil(c * 255); });
+			            this.borderColor1 = 'rgb(' + borderColor1 + ')';		
+						updateBorder = true;	            	
+					}
+					if( properties.borderColor2 ) {						
+			            var borderColor2 = properties.borderColor2.value.split(' ');
+			            borderColor2 = borderColor2.map(function(c) { return Math.ceil(c * 255); });
+			            this.borderColor2 = 'rgb(' + borderColor2 + ')';		
+						updateBorder = true;	            	
+					}
+					if( properties.borderWidth1 ) {
+						this.borderWidth1  = Math.max( 0, Math.min( 20, parseInt( properties.borderWidth1.value )));
+						updateBorder = true;
+					}
+					if( properties.borderWidth2 ) {
+						this.borderWidth2  = Math.max( 0, Math.min( 20, parseInt( properties.borderWidth2.value )));
+						updateBorder = true;
+					}
+					if( properties.borderRadius ) {
+						this.borderRadius  = Math.max( 0, Math.min( 200, parseInt( properties.borderRadius.value )));
+						updateBorder = true;
+					}
+					
+					if( updateBorder || updateBackground ) {
+						this.setBorder( this.borderWidth1, this.borderWidth2, this.borderColor1, this.borderColor2, this.borderRadius );
+					}
+					
+					if( properties.imageSorting ) {
+						this.setPlaylistType( properties.imageSorting.value );
+					}
+					if( properties.imagePanning ) {
+						this.imagePanning =  Math.max( 0, Math.min( 100, parseInt( properties.imagePanning.value ) ) ) / 100;
+					}
+					if( properties.imagePanningHorizontal ) {
+						this.imagePanningHorizontal =  properties.imagePanningHorizontal.value;
+					}
+					if( properties.imagePanningVertical ) {
+						this.imagePanningVertical =  properties.imagePanningVertical.value;
+					}
+					
+					if( properties.showPlaylist ) {
+						properties.showPlaylist.value  ? this.controls.showPlaylist() : this.controls.hidePlaylist();
+					}
+					if( properties.playlistPosition ) {
+						this.playlist.setPositionFromConfig( properties.playlistPosition.value );
+					}
+					if( properties.playlistWidth ) {
+						this.playlist.setWidth( Math.max( 200, Math.min( 1000, parseInt( properties.playlistWidth.value ) ) ) );
+					}
+					if( properties.playlistHeight ) {
+						this.playlist.setHeight( Math.max( 200, Math.min( 1000, parseInt( properties.playlistHeight.value ) ) ) );
+					}
+					if( properties.playlistOffsetX ) {
+						this.playlist.setOffsetX( Math.max( 0, Math.min( 100, parseInt( properties.playlistOffsetX.value ) ) ) );
+					}
+					if( properties.playlistOffsetY ) {
+						this.playlist.setOffsetY( Math.max( 0, Math.min( 100, parseInt( properties.playlistOffsetY.value ) ) ) );
+					}
+					
+					if( properties.showControls ) {
+						properties.showControls.value  ? this.controls.enable() : this.controls.disable();
+					} 
+					
+					if( properties.controlsOffetTop ) 
+					{
+						this.controlsOffset.top = Math.max( 0, Math.min( 500, parseInt( properties.controlsOffetTop.value )));
+					}
+					if( properties.controlsOffetBottom ) 
+					{
+						this.controlsOffset.bottom = Math.max( 0, Math.min( 500, parseInt( properties.controlsOffetBottom.value )));
+					}
+					if( properties.controlsOffetLeft ) 
+					{
+						this.controlsOffset.left = Math.max( 0, Math.min( 500, parseInt( properties.controlsOffetLeft.value )));
+					}
+					if( properties.controlsOffetRight ) 
+					{
+						this.controlsOffset.right = Math.max( 0, Math.min( 500, parseInt( properties.controlsOffetRight.value )));
+					}
+					if( properties.controlsScale ) 
+					{
+						this.controls.setScale( Math.max( 1, Math.min( 200, parseInt( properties.controlsScale.value ))) );
+					}
+
+                    if( properties.backgroundImageVisible )
+                    {
+                        this.setBgImageVisibility( !!properties.backgroundImageVisible.value );
+                    }
+                    if( properties.backgroundImageBlur )
+                    {
+                        this.setBgImageBlur( Math.max( 0, Math.min( 100, parseInt( properties.backgroundImageBlur.value ))) );
+                    }
+                    if( properties.backgroundImageBrightness )
+                    {
+                        this.setBgImageBrightness( Math.max( 0, Math.min( 200, parseInt( properties.backgroundImageBrightness.value )))/100 );
+                    }
+                    if( properties.backgroundImageContrast )
+                    {
+                        this.setBgImageContrast( Math.max( 0, Math.min( 200, parseInt( properties.backgroundImageContrast.value )))/100 );
+                    }
+                    if( properties.backgroundImageSaturation )
+                    {
+                        this.setBgImageSaturation( Math.max( 0, Math.min( 200, parseInt( properties.backgroundImageSaturation.value )))/100 );
+                    }
+                    if( properties.backgroundImageHue )
+                    {
+                        this.setBgImageHueAdjustment( Math.max( -180, Math.min( 180, parseInt( properties.backgroundImageHue.value )))/360 );
+                    }
+                    if( properties.backgroundImageScale )
+                    {
+                        this.setBgImageScale( Math.max( 100, Math.min( 200, parseInt( properties.backgroundImageScale.value )))/100 );
+                    }
+                    if( properties.backgroundImagePanning )
+                    {
+                        this.setBgImagePanning( properties.backgroundImagePanning.value );
+                    }
+                    
+					
+					if( properties.customdirectory ) {
+						var folder = properties.customdirectory.value;
+						if( folder != this.imageFolder ) {
+							this.folderChanged = true;
+							this.imageFolder = folder;
+							this.triggerPlayListUpdate.trigger();
+						}
+					}
+					
+					/* process effect checkboxes */
+					for( var i = 0; i < 100; i++ ) 
+					{
+						var j = i;
+						if( typeof properties['tr'+i] !== 'undefined') {
+							var val = properties['tr'+i].value ? true : false;
+							var idx = this.validTransitions.indexOf( j );
+							if( val && idx === -1 ) { this.validTransitions.push( j ); if( this.initialized ) this.lastChangedTransition = i;}
+							else if( !val && idx !== -1  ) { this.validTransitions.splice( idx,1 ); if( this.initialized )  this.lastChangedTransition = i;}
+								
+							
+						}
+					}
+					/* easing functions */
+					for( var i = 0; i < 100; i++ ) 
+					{
+						var j = i;
+						if( typeof properties['transition_easing_'+i] !== 'undefined') {
+							var val = properties['transition_easing_'+i].value ? true : false;
+							var idx = window.transitionEasingOptions.indexOf( j );
+							if( val && idx === -1 ) { window.transitionEasingOptions.push( j ); if( this.initialized ) window.lastSelectedEasing = i;}
+							else if( !val && idx !== -1  ) { window.transitionEasingOptions.splice( idx,1 ); if( this.initialized ) window.lastSelectedEasing = i;}
+								
+							
+						}
+					}
+					
+					if( properties.filename_show ) {
+						this.setFilenameLocation1( properties.filename_show.value );
+					}
+					
+					if( properties.filename_visibility ) {
+						var b = properties.filename_visibility.value ? true : false;
+						this.setFilenameLinkedToControls( b );
+					}
+					
+					if( properties.filename_font ) {
+						this.setFilenameFont( properties.filename_font.value );
+					}
+					
+					if( properties.filename_size ) {
+						this.setFilenameSize( properties.filename_size.value );
+					}
+					
+					if( properties.filename_offsetx ) {
+						this.setFilenameOffsetX( properties.filename_offsetx.value/10 );
+					}
+					
+					if( properties.filename_offsety ) {
+						this.setFilenameOffsetY( properties.filename_offsety.value/10 );
+					}
+					
+					if( properties.filename_bold ) {
+						this.setFilenameBold( properties.filename_bold.value );
+					}
+					
+					if( properties.filename_fill ) {
+			            var col = properties.filename_fill.value.split(' ');
+			            col = col.map(function(c) { return Math.ceil(c * 255); });
+						this.setFilenameFill( 'rgb(' + col + ')' );
+					}
+					
+					if( properties.filename_stroke_width ) {
+						this.setFilenameStrokeWidth( properties.filename_stroke_width.value / 200 );
+					}
+					
+					if( properties.filename_stroke ) {
+			            var col = properties.filename_stroke.value.split(' ');
+			            col = col.map(function(c) { return Math.ceil(c * 255); });
+						this.setFilenameStroke( 'rgb(' + col + ')' );
+					}
+					
+					if( properties.filename_shadow ) {
+			            var col = properties.filename_shadow.value.split(' ');
+			            col = col.map(function(c) { return Math.ceil(c * 255); });
+						this.setFilenameShadowColor( 'rgb(' + col + ')' );
+					}
+					
+					if( properties.filename_shadow_ox ) {
+						this.setFilenameShadowX( properties.filename_shadow_ox.value );
+					}
+					
+					if( properties.filename_shadow_oy ) {
+						this.setFilenameShadowY( properties.filename_shadow_oy.value );
+					}
+					
+					if( properties.filename_shadow_size ) {
+						this.setFilenameShadowSize( properties.filename_shadow_size.value );
+					}
+					
+						
+					if( this.initialized && goToNextImage && !slideshow.inTransition )
+					{
+						this.triggerNext(true);
+					}
+					
+					this.init2();
+					
+				},
+				userDirectoryFilesAddedOrChanged: function(sender, property, files)
+				{
+					var self = this;
+					
+					var now = performance.now();
+					//console.log( 'userDirectoryFilesAddedOrChanged: ' + files.length + " " + ( now - this.lastFileInput ) );
+					//var forceNext = false;
+					if( now - this.lastFileInput > 1000 ) {
+						//forceNext = true;
+					}
+					this.lastFileInput = now;
+					
+					
+					for( var i = 0; i < files.length; i++)
+					{
+						this.playlist.addFile( files[ i ] );
+					}
+					
+					this.triggerPlayListUpdate.trigger();
+					
+					if( this.triggerNextTimeout ) {
+						clearTimeout(this.triggerNextTimeout);
+						this.triggerNextTimeout = null;
+					}
+					this.triggerNextTimeout = setTimeout( function() { 
+						self.triggerNextTimeout = null;
+						self.triggerNext(true);
+					}, 500 );
+					
+					// loading-info
+					var loadText = this.playlist.length() + " images found";
+					initDetails.innerText = loadText;
+					
+					if( this.playlist.hasFiles() ) {
+						imgWrapper.className = 'has-folder';
+					}
+					else {
+						imgWrapper.className = '';
+					}
+					//this.currentPlaylist = [];
+					this.playlist.markAsUpdating();
+					this.init2();
+				},
+				userDirectoryFilesRemoved: function( sender, property, files )
+				{
+					var now = performance.now();
+					//console.log( 'userDirectoryFilesRemoved' + ( now - this.lastFileInput ) );
+					//var forceNext = false;
+					if( now - this.lastFileInput > 1000 ) {
+						//forceNext = true;
+					}
+					this.lastFileInput = now;
+					
+					var preloadNext = false;
+					for( var i = 0; i < files.length; i++)
+					{
+						this.playlist.removeFile( files[ i ] );
+						
+						if( 'file:///' + files[ i ] == slideshow.preload.src ) {
+							this.cancelQueueDisplayNext();							
+							slideshow.cancelPreload();
+							preloadNext = true;							
+						}
+					}
+					
+					this.triggerPlayListUpdate.trigger();
+					
+					if( this.playlist.hasFiles() ) {
+						if( preloadNext ) {
+							this.triggerNext(true);
+						}
+						imgWrapper.className = 'has-folder';
+					}
+					else {
+						imgWrapper.className = '';
+					}
+					this.playlist.markAsUpdating();
+					this.init2();
+				}
+			};
+		
+			var startWp = function() {
+				wp = new myWallpaper();
+				window.myWP = wp;
+
+				new wallpaper({
+									hideFps: true,
+									hideTimer: true,
+									hideLog: true,
+									targetFrameRate: 30,
+									canvasScaling: 1
+								},
+								function(sender) {wp.init(sender);},
+								function(sender, timeDiff, frameCount) {wp.render(sender, timeDiff, frameCount);},
+								function(sender) {wp.resize(sender);},
+								function(sender, properties) {wp.applyGeneralProperties(sender, properties);},
+								function(sender, properties) {wp.applyUserProperties(sender, properties);},
+								null,
+								function(sender, property, files) { wp.userDirectoryFilesAddedOrChanged(sender, property, files);},
+								function(sender, property, files) {wp.userDirectoryFilesRemoved(sender, property, files);},
+								function(sender, paused ) { wp.onWePause(sender, paused);}, );
+				// load project settings
+				//loadProjectJson();
+				
+			}   
+			
+			document.body.ondrop = function( event ) {
+				event.preventDefault();
+				    
+				
+			    for (var i = 0; i < event.dataTransfer.files.length; i++) {
+					var fn = event.dataTransfer.files[i];
+					wp.playlist.addFile( fn );
+			    }
+				
+				if( this.triggerNextTimeout ) {
+					clearTimeout(this.triggerNextTimeout);
+					this.triggerNextTimeout = null;
+				}
+				this.triggerNextTimeout = setTimeout( function() { 
+					wp.triggerNextTimeout = null;
+					wp.triggerNext(true);
+				}, 500 );
+				
+				if( wp.playlist.hasFiles() ) {
+					imgWrapper.className = 'has-folder';
+				}
+				else {
+					imgWrapper.className = '';
+				}
+				//this.currentPlaylist = [];
+				wp.playlist.markAsUpdating();
+				wp.init2();
+			}
+			
+			document.body.ondragenter = function( event ) {
+				event.preventDefault();
+				//alert( 'dragstart' );
+				imgWrapper.style.background = 'green';
+			}
+			
+			document.body.ondragover = function( event ) {
+				event.preventDefault();
+			}
+			
+			document.body.ondragleave = function( event ) {
+				event.preventDefault();
+				//alert( 'dragstart' );
+				imgWrapper.style.background = 'black';
+			}
+			
+			startWp();
+		</script>
+	</body>
+</html>

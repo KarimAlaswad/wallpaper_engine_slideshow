@@ -1,0 +1,131 @@
+
+	* {
+		transform: translate3d(0, 0, 0);
+		backface-visibility: hidden;
+		-webkit-backface-visibility: hidden;
+		will-change: transform;
+	}
+	html, body { background: black; overflow: hidden; width: 100%; height: 100%; padding: 0; margin: 0; }
+	canvas { position: absolute; top: 0; left: 0;  }
+	
+	/*
+	img {
+	 	clip-path: url(#clipping);
+	}*/
+	
+	#img1wrapper, #img2wrapper {
+		position: absolute;
+		background: transparent; 
+		background-size: cover;
+		z-index: 1;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		width: 100%;
+		height: 100%;
+		border-radius: 2px;
+		overflow: hidden;
+		border: 0;
+	}
+	#img1, #img2 {
+		position: absolute;
+		border: none;
+		image-rendering: auto;
+	}
+    
+	
+	svg, #clipping {  }
+	
+	svg * {
+		transform-origin: 50% 50%;
+		-webkit-transform: translate3d(0, 0, 0);
+		transform: translate3d(0, 0, 0);
+	}
+	
+	#img-wrapper {
+		background: black url( 'bg.png' ) center center no-repeat ; 
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		transform-origin: 50% 50% 0; 
+		transform: translate3d(0, 0, 0) rotateX(0) rotateY(0) rotateZ(0);
+		border: none;
+		overflow: hidden;
+	}
+	
+	
+	
+	#img-inner {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		
+		background: black url( 'bg.png' ) center center no-repeat ; 
+		border: none;
+		overflow: hidden;
+		display: none;
+	}
+	
+	#img-wrapper.has-folder {
+		background: black ; 
+	}
+	
+	#img-wrapper.has-folder #img-inner {
+		display: block;
+		background: black;
+	}
+	
+	#init-overlay {
+		position: fixed;
+		z-index: 10000;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: black;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		text-align: left;
+	}
+	
+	#init-container {
+		width: 150px;
+		height: 50px;
+		font-size: 11px;
+		font-family: monospace;
+		color: white;
+	}
+	
+	#init-overlay .loading-wrapper {
+		display: inline-block;
+		width: 110px;
+		text-align: left;
+	}
+	
+	#init-overlay .loading:after {
+		overflow: hidden;
+		display: inline-block;
+		vertical-align: bottom;
+		-webkit-animation: ellipsis steps(4,end) 200ms infinite;      
+		animation: ellipsis steps(4,end) 200ms infinite;
+		content: "\2026"; /* ascii code for the ellipsis character */
+		width: 0px;
+	}
+
+	@keyframes ellipsis {
+		to {
+			width: 20px;    
+		}
+	}
+
+	@-webkit-keyframes ellipsis {
+		to {
+			width: 20px;    
+		}
+	}

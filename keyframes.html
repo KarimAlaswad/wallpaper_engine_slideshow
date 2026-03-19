@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>AudioGraph</title>
+		<meta name="author" content="squee">
+		
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+		
+		<script src="delayed.js"></script>
+		<script src="timer.js"></script>
+		<script src="log.js"></script>
+		<script src="wallpaper.js"></script>
+		<style type="text/css">
+			* {-webkit-transform: translate3d(0, 0, 0);}
+			html, body { overflow: hidden; width: 100%; height: 100%; padding: 0; margin: 0; }
+			canvas { position: absolute; top: 0; left: 0;  }
+			
+			body {
+				background: red url( 'bg.png' ) center center no-repeat ; 
+				
+			}
+			img {
+			 	clip-path: url(#clipping);
+			}
+			
+			#img1, #img2 {
+				width: 100%;
+				height: 100%;
+				background: black url( '' ) center center no-repeat ; 
+				background-size: cover;
+				z-index: 1;
+				position: absolute;
+				top: 0;
+				left: 0;
+			}
+			
+			svg, #clipping { z-index: 500; }
+			
+			svg * {
+				transform-origin: 50% 50%;
+			}
+		</style> 
+	</head>
+	<body>
+		<div id="img1" style="display: none;"></div>
+		<div id="img2" style="display: none;"></div>
+		
+		<svg width="0" height="0">
+		  	<defs>
+		    	<clipPath id="clipping" clipPathUnits="objectBoundingBox">
+		    	</clipPath>
+		  	</defs>
+		</svg>
+
+		<script src="utils.js"></script>
+		<script src="svg.js"></script>
+		<script src="clippath.js"></script>
+		<script src="keyframeanim.js"></script>
+		<script src="attribtransition.js"></script>
+		<script src="transition.js"></script>
+		<script src="transitionfactory.js"></script>
+		<script src="slideshow.js"></script>
+		<script type="text/javascript">
+			"use strict";
+			
+			var wp;
+			//slideshow.init();
+			
+			
+			var anim = keyframeAnim.generate( 
+			{
+				'name': 'blah',
+				'0%' : {
+					'opacity': 0,
+					'cx': 0,
+					'cy': 0,
+					'r': '100%'
+					//'transform': 'translate( 0, 0 )'
+				},
+				'50%' : {
+					'opacity': 1,
+					'cx': '100%',
+					'cy': 0,
+					'r': '50%'
+					//'transform': 'translate( 100px, 0 )'
+				},
+				'100%' : {
+					'opacity': 0,
+					'cx': 0,
+					'cy': '100%',
+					'r': '100%'
+					//'transform': 'translate( 0, 100px )'
+				}
+			});
+		/*	keyframeAnim.play( document.getElementById("test1"), 'blah' );
+			keyframeAnim.play( document.getElementById("test2"), 'blah' );
+			keyframeAnim.play( document.getElementById("test3"), 'blah' );
+			keyframeAnim.play( document.getElementById("test4"), 'blah' );
+			keyframeAnim.play( document.getElementById("test5"), 'blah' );
+			keyframeAnim.play( document.getElementById("test6"), 'blah' );
+			keyframeAnim.play( document.getElementById("test7"), 'blah' );
+			keyframeAnim.play( document.getElementById("test8"), 'blah' );
+			keyframeAnim.play( document.getElementById("test9"), 'blah' );
+			keyframeAnim.play( document.getElementById("test10"), 'blah' );
+			*/
+			
+			/*
+			while (node.hasChildNodes()) {
+			    node.removeChild(node.lastChild);
+			}
+			*/
+			/*
+			var sizeToggle = false;
+			setInterval( function() {
+				var clipping = document.getElementById("clipping-circle");
+				var img1 = document.getElementById("img1");
+				clipping.setAttribute('r', Math.random()*0.1 );				
+				
+				//sizeToggle = !sizeToggle;
+				img1.style.display = 'none';
+				var trick = img1.offsetHeight;
+				img1.style.display = 'block';
+			}, 10000 );			
+			*/
+			
+			
+			
+			var img1 = document.getElementById( 'img1' );
+			var img2 = document.getElementById( 'img2' );
+			
+			
+			function myWallpaper() {
+				this.width = 0;
+				this.height = 0;
+				this.ratioX = 16;
+				this.ratioY = 9;
+				this.cx = 0;
+				this.cy = 0;
+				
+				this.images = [
+					//'http://i.imgur.com/s0kQFdns.jpg',
+					//'http://i.imgur.com/O21PFR5b.jpg',
+					//'http://i.imgur.com/REV2JpzW.jpg',
+					//'http://i.imgur.com/qiln3cxA.jpg',
+					//'http://i.imgur.com/toeLE4uZ.jpg'
+				];
+				
+				this.currentPlaylist = [];
+				this.validTransitions = [0,1,2,3,4,5,6,7,8,9,10,11];
+				this.lastChangedTransition = -1;
+				
+				this.disableTransitions = false;
+				this.transitionDuration = 1500;
+				this.imageDisplayDuration = 5000;
+				this.imageDurationMultiplier = 1;
+				this.requiresTrigger = true;
+				
+				this.nextImageTimeout = null;
+				var self = this;
+				
+				slideshow.onTransitionStart = function()
+				{
+				};
+				slideshow.onTransitionEnd = function()
+				{
+					if( self.nextImageTimeout ) {
+						clearTimeout( self.nextImageTimeout );
+						self.nextImageTimeout = null;
+					}
+					self.nextImageTimeout = setTimeout( function() {
+						self.fadeToNextImage();
+					}, self.imageDisplayDuration * self.imageDurationMultiplier );	
+				};
+				
+				this.fadeToNextImage();
+			};			
+			
+			myWallpaper.prototype = {
+				/**
+				 * init wallpaper
+				 **/
+				init: function( wp ) {
+					//console.log( 'init', wp.width, wp.height, wp );
+					var ctx = wp.context;
+					
+					
+					this.resize( wp ); // resize (re)inits all rendering stuff
+				
+				},
+				/**
+				 * fadeToNextImage
+				 **/
+				fadeToNextImage: function()
+				{
+					if( this.currentPlaylist.length < 1 ) {
+						this.currentPlaylist = shuffleArray( this.images.slice(0) );
+					}
+					if( this.currentPlaylist.length > 0 ) {
+						var nextImage = this.currentPlaylist.shift();
+						
+						if( this.lastChangedTransition >= 0 ) {
+							var tr = transitionFactory.create(	[this.lastChangedTransition],
+																this.disableTransitions ? 0 : this.transitionDuration, 
+																Math.ceil( this.ratioX ), 
+																Math.ceil( this.ratioY ) );
+							this.lastChangedTransition = -1;
+						}
+						else {
+							var tr = transitionFactory.create(	this.validTransitions,
+																this.disableTransitions ? 0 : this.transitionDuration, 
+																Math.ceil( this.ratioX ), 
+																Math.ceil( this.ratioY ) );
+						}
+						
+						if(  Math.random() >= 0.5 ) {
+							slideshow.startFadeIn( nextImage, tr );
+						}
+						else {
+							slideshow.startFadeOut( nextImage, tr );
+						}
+						this.requiresTrigger = false;
+					}
+					else {
+						this.requiresTrigger = true;
+					}
+				},
+				triggerNext: function( bool )
+				{
+					if( typeof bool === 'undefined' ) bool = false;
+					
+					if( this.requiresTrigger || bool )
+					{
+						if( this.nextImageTimeout ) {
+							clearTimeout( this.nextImageTimeout );
+							this.nextImageTimeout = null;
+						}
+						var self = this;
+						this.nextImageTimeout = setTimeout( function() {
+							self.fadeToNextImage();
+						}, 500 );
+					}
+				},
+				/**
+				 * render frame 
+				 **/
+				render: function( wp, timeDiff, frameNr )
+				{
+					
+					if( !slideshow.update( timeDiff ) )
+					{
+						//var tr = new transition();
+						//tr.initialize( 1000 );
+						//tr.addRectAnimation( 0.5, 0.5, 0.001, 0.001, 0, 0, 1, 1 );
+						//tr.update( 0 );
+						//slideshow.startFadeIn( 'img2.jpg', tr );
+					}
+				},
+				
+				/**
+				 * render area resized.. re-init everything that needs it
+				 **/
+				resize: function( wp ) 
+				{
+					
+					this.width = wp.width;
+					this.height = wp.height;
+					
+					var ratio = reduce( this.width, this.height );
+					if( ratio[ 0 ] > 10 ) {
+						if( ratio[ 0 ] > ratio[ 1 ] ) {
+							ratio[ 1 ] = 10 / ratio[0] * ratio[1];
+							ratio[ 0 ] = 10;
+						}
+						else {
+							ratio[ 0 ] = 10 / ratio[1] * ratio[0];
+							ratio[ 1 ] = 10;
+						}
+					}
+					else {
+						if( ratio[ 0 ] < 10 && ratio[ 1 ] < 10 )
+						{
+							//ratio[ 0 ] *= 2;
+							//ratio[ 1 ] *= 2;
+						}
+					}
+					
+					this.ratioX = ratio[0];
+					this.ratioY = ratio[1];
+					this.cx = this.width/2;
+					this.cy = this.height/2;
+					
+					
+					
+				},
+				applyGeneralProperties: function(wp, properties)
+				{
+				},
+				applyUserProperties: function( wp, properties )
+				{
+					var goToNextImage = false;
+					if( properties.imageDuration ) {
+						this.imageDisplayDuration  = Math.max( 1, Math.min( 300, parseInt( properties.imageDuration.value ))) * 1000;
+						goToNextImage = true;
+					}
+					if( properties.imageMultiplier ) {
+						this.imageDurationMultiplier  = Math.max( 1, Math.min( 3, parseInt( properties.imageMultiplier.value ))) - 1;
+						this.imageDurationMultiplier = Math.pow( 60, this.imageDurationMultiplier );
+						goToNextImage = true;
+					}
+					if( properties.transitionDuration ) {
+						this.transitionDuration  = Math.max( 1, Math.min( 20000, parseInt( properties.transitionDuration.value )));
+					}
+					if( properties.disableTransitions ) {
+						this.disableTransitions = properties.disableTransitions.value ? true : false;
+					}
+					
+					for( var i = 0; i < 12; i++ )
+					{
+						var j = i;
+						if( typeof properties['tr'+i] !== 'undefined') {
+							var val = properties['tr'+i].value ? true : false;
+							var idx = this.validTransitions.indexOf( j );
+							if( val && idx === -1 ) { this.validTransitions.push( j ); this.lastChangedTransition = i;}
+							else if( !val && idx !== -1  ) { this.validTransitions.splice( idx,1 ); this.lastChangedTransition = i;}
+								
+							
+						}
+					}
+					if( goToNextImage && !slideshow.inTransition )
+					{
+						this.triggerNext(true);
+					}
+					
+				},
+				userDirectoryFilesAddedOrChanged: function(sender, property, files)
+				{
+					this.files = [];
+					for( var i = 0; i < files.length; i++)
+					{
+						var fn = files[i];
+						if( this.images.indexOf( fn ) === -1 ) {
+							this.images.push( fn );
+						}
+					}
+					this.triggerNext();
+					//this.currentPlaylist = [];
+				},
+				userDirectoryFilesRemoved: function( sender, property, files )
+				{
+					for( var i = 0; i < files.length; i++)
+					{
+						var fn = files[i];
+						for( var j = 0; j < this.images.length; j++ )
+						{
+							if( this.images[j] == fn ) { 
+								this.images.splice( j, 1 );
+								j--;	
+							}
+						}
+						for( var j = 0; j < this.currentPlaylist.length; j++ )
+						{
+							if( this.currentPlaylist[j] == fn ) { 
+								this.currentPlaylist.splice( j, 1 );
+								j--;	
+							}
+						}
+					}
+				}
+			};
+		
+			window.onload = function() {
+				wp = new myWallpaper();
+
+				new wallpaper({
+									hideFps: true,
+									hideTimer: true,
+									hideLog: true,
+									targetFrameRate: 30,
+									canvasScaling: 1
+								},
+								function(sender) {wp.init(sender);},
+								function(sender, timeDiff, frameCount) {wp.render(sender, timeDiff, frameCount);},
+								function(sender) {wp.resize(sender);},
+								function(sender, properties) {wp.applyGeneralProperties(sender, properties);},
+								function(sender, properties) {wp.applyUserProperties(sender, properties);},
+								null,
+								function(sender, property, files) { wp.userDirectoryFilesAddedOrChanged(sender, property, files);},
+								function(sender, property, files) {wp.userDirectoryFilesRemoved(sender, property, files);},
+								null );
+				// load project settings
+				//loadProjectJson();
+			}
+		</script>
+	</body>
+</html>

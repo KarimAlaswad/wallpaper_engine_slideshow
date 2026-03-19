@@ -1,0 +1,1331 @@
+{
+	"approved" : true,
+	"contentrating" : "Everyone",
+	"description" : "Display images from a folder on your local computer. Selects randomly from 16 transitions. Can shape ( size/position/rotation) the slideshow and add additional background image or color.\n\nThe wallpaper does not come with images. Most of my wallpaper images come from https://www.reddit.com/r/wallpapers\n\n[b]As result of the approach I used the transitions are cpu intensive. Therefor I have limited the transition time to 1 second and seriously recommend to pause the wallpaper when doing anything intensive like gaming. ( If a less intensive alternative is released, I will wholeheartedly recommend it  over this one. )[/b]\n\n[b]Options[/b]\n- Can alter time between images. Time can be set in seconds/minutes or hours. \n- Can disable individual transitions\n- Can disable all transitions ( this should avoid heavy cpu spikes caused by transitions )\n- Can alter size/position/rotation/skew/perspective\n- Can add 2 colored borders + adjust border corner radius\n- Can set background color or image when for when the slideshow doesn't cover full screen.\n- Can show filenames\n- Can show controls\n\n[b]Tips[/b]\nTo decrease cpu usage you can disable transitions and cpu usage will reduced to almost 0. The cpu usage depends on the size ( total resolution/pixel count ) of the slideshow, so multiple screens will increase cpu usage and shrinking the slideshow will decrease cpu usage. \n\n[b]Known Issues/Others[/b]\n- When selecting a new image folder, an image from the old selection will be used first. \n- Stuttering: unfortunately this being a webwallpaper there can be a bit of lag ( most noticable when panning is enabled ) when a new image is being loaded. I have spent countless hours on trying to solve this but it just seems to be fact that when chromium ( which runs the webwallpapers ) wants to show a new image it will hang the main thread depending on the image size. However I have take several measures to minimize the impact of this and try to reduces the impact of this on transitions.\n\n[b]Update[/b]\n- Added disable transition option\n- Added option to toggle transitions\n- Fixed bug causing transitions to trigger to often when adjusting settings\n- Removed 2 transitions that were pretty much duplicates.\n- Added 4 new transitions\n\n- Fixed Pausing\n\n- Update animation code that resulted in smoother animations and a minor performance boost.\n\n- Added option to size/position/rotate slideshow  so it doesnt have to be full screen. Can give your wallpaper some depth with rotation or create a letterbox effect by simply adjusting the height. Be creative ;)\n- As its not always fullscreen, also added option for 2 colored borders\n- As its not always fullscreen, also added option for background color/image\n\n- Minor \"Fix\"\n\n- Fit/Cover options for images.\n\n- Fixed: \"select a folder\" should not be visible anymore once a folder was selected and thus now show through images anymore\n- Fixed a case where 2 semi transparent images interfering with each other visually\n\n- Believe I fixed flickering when transitions are disabled.\n- Changed the \"show image units\" from an unhandy slider to a nicer combobox input. \n- Added the option to play images in alphabetical order ( remembered seeing someone looking for that option )\n\n- Rewrote a lot of the slideshow code to be able to add the panning option\n- Rewrote it some more as fading was within reach\n- Added 7 fading based transitions + 1 new ellipse based transition\n- Added a small debug panel to show position in slideshow\n- Added input areas for all sliders\n- Small Performance Improvement and increased max transition time as a result\n- Several smaller fixes\n\n- Added \"stretch to fit\" option\n- Added 4 more transitions\n\n- Fixed transitions which were bugged after CEF update.\n\n- Fixed \"Select a directory...\" text showing at start of wallpaper when a directory was already selected. Problem was reintroduced after last patch.\n\n\nAdded: Image order has 2 randomized settings. One will randomize the playlist once and that will be the order until the wallpaper restarts. The other is the old randomization where your playlist gets re-randomized each time the playlist is completed. \nAdded: Transition Easing: This will smooth the motion of the transtions in certain ways.\nAdded: Ability to display filenames in the corners of the images with several style options\nAdded: Slideshow controls: When enabled these will show when you go to the edge of the screen with your mouse\nAdded: Options to change the playlist position and size\nAdded: You can now filter the playlist based on their filename \nAdded: 12 new transitions\nAdded: Showing file count when starting\nFixed: Transtions skipping when resuming wallpaper\nFixed: A transition error ( forgot which )\nFixed: Wallpaper doesn't restart when new images are added to the folder, but instead these j ust get appended\nFixed: a bunch of other small details\n\nAdded: scale option for controls\n\nImproved: more images supported and should not run out of memory as fast anymore.\nAdded: Sorting filenames descending.\nAdded: Set panning direction instead of constantly alternating\nAdded: When image size is set to \"Fit\" the image can be displayed blurred as a background for the display area for images.",
+	"file" : "index.html",
+	"general" : 
+	{
+		"properties" : 
+		{
+			"_controls" : 
+			{
+				"index" : 92,
+				"order" : 192,
+				"text" : "Controls",
+				"type" : "group"
+			},
+			"_controlsHelp" : 
+			{
+				"index" : 93,
+				"order" : 193,
+				"text" : "<h4><small>When enabled the controls will be visible if the mouse is near the edge of the screen. Toggling the playlist via controls will not change up in these settings.<br><br>When transitions are enabled the next/previous buttons will first start the transition. You can skip the transition by clicking again.</small></h4>",
+				"type" : "text",
+				"value" : false
+			},
+			"backgroundColor" : 
+			{
+				"index" : 77,
+				"order" : 177,
+				"text" : "Background Color",
+				"type" : "color",
+				"value" : "0 0 0"
+			},
+			"backgroundImage" : 
+			{
+				"index" : 74,
+				"order" : 174,
+				"text" : "Background Image",
+				"type" : "file"
+			},
+			"backgroundImageBlur" : 
+			{
+				"condition" : "backgroundImageVisible.value",
+				"editable" : true,
+				"index" : 85,
+				"max" : 20,
+				"min" : 0,
+				"order" : 185,
+				"text" : "Background Image Blur",
+				"type" : "slider",
+				"value" : 5
+			},
+			"backgroundImageBrightness" : 
+			{
+				"condition" : "backgroundImageVisible.value",
+				"editable" : true,
+				"index" : 86,
+				"max" : 200,
+				"min" : 0,
+				"order" : 186,
+				"text" : "Brightness (%)",
+				"type" : "slider",
+				"value" : 80
+			},
+			"backgroundImageContrast" : 
+			{
+				"condition" : "backgroundImageVisible.value",
+				"editable" : true,
+				"index" : 87,
+				"max" : 200,
+				"min" : 0,
+				"order" : 187,
+				"text" : "Contrast (%)",
+				"type" : "slider",
+				"value" : 80
+			},
+			"backgroundImageHue" : 
+			{
+				"condition" : "backgroundImageVisible.value",
+				"editable" : true,
+				"index" : 89,
+				"max" : 180,
+				"min" : -180,
+				"order" : 189,
+				"text" : "Hue Adjustment (%)",
+				"type" : "slider",
+				"value" : 0
+			},
+			"backgroundImagePanning" : 
+			{
+				"condition" : "backgroundImageVisible.value && backgroundImageScale.value > 100",
+				"index" : 91,
+				"options" : 
+				[
+					{
+						"label" : "Same as Image",
+						"value" : "forward"
+					},
+					{
+						"label" : "No panning",
+						"value" : "off"
+					},
+					{
+						"label" : "Opposite of Image",
+						"value" : "reverse"
+					}
+				],
+				"order" : 191,
+				"text" : "Panning",
+				"type" : "combo",
+				"value" : "forward"
+			},
+			"backgroundImageSaturation" : 
+			{
+				"condition" : "backgroundImageVisible.value",
+				"editable" : true,
+				"index" : 88,
+				"max" : 200,
+				"min" : 0,
+				"order" : 188,
+				"text" : "Saturation (%)",
+				"type" : "slider",
+				"value" : 120
+			},
+			"backgroundImageScale" : 
+			{
+				"condition" : "backgroundImageVisible.value",
+				"editable" : true,
+				"index" : 90,
+				"max" : 200,
+				"min" : 100,
+				"order" : 190,
+				"text" : "Scale (%)",
+				"type" : "slider",
+				"value" : 120
+			},
+			"backgroundImageVisible" : 
+			{
+				"index" : 84,
+				"order" : 184,
+				"text" : "Show Background Image<br><small>Only visible when image size is set to 'fit'. Will increase GPU usage at little during transitions.</small>",
+				"type" : "bool",
+				"value" : false
+			},
+			"backgroundImage_" : 
+			{
+				"index" : 83,
+				"order" : 183,
+				"text" : "<h4>Background Image</h4>",
+				"type" : "text"
+			},
+			"backgroundSize" : 
+			{
+				"index" : 75,
+				"options" : 
+				[
+					{
+						"label" : "Cover",
+						"value" : "cover"
+					},
+					{
+						"label" : "Fit",
+						"value" : "contain"
+					},
+					{
+						"label" : "Stretch to Fit",
+						"value" : "100% 100%"
+					}
+				],
+				"order" : 175,
+				"text" : "Size",
+				"type" : "combo",
+				"value" : "cover"
+			},
+			"background_" : 
+			{
+				"index" : 73,
+				"order" : 173,
+				"text" : "Screen Background",
+				"type" : "group"
+			},
+			"background__" : 
+			{
+				"index" : 76,
+				"order" : 176,
+				"text" : "Image Background & Borders",
+				"type" : "group"
+			},
+			"borderColor1" : 
+			{
+				"index" : 79,
+				"order" : 179,
+				"text" : "Border Color 1",
+				"type" : "color",
+				"value" : "1 1 1"
+			},
+			"borderColor2" : 
+			{
+				"index" : 81,
+				"order" : 181,
+				"text" : "Border Color 1",
+				"type" : "color",
+				"value" : "0.5 0.5 0.5"
+			},
+			"borderRadius" : 
+			{
+				"editable" : true,
+				"index" : 82,
+				"max" : 200,
+				"min" : 0,
+				"order" : 182,
+				"text" : "Border Radius",
+				"type" : "slider",
+				"value" : 0
+			},
+			"borderWidth1" : 
+			{
+				"editable" : true,
+				"index" : 78,
+				"max" : 20,
+				"min" : 0,
+				"order" : 178,
+				"text" : "Border Width 1",
+				"type" : "slider",
+				"value" : 0
+			},
+			"borderWidth2" : 
+			{
+				"editable" : true,
+				"index" : 80,
+				"max" : 20,
+				"min" : 0,
+				"order" : 180,
+				"text" : "Border Width 2",
+				"type" : "slider",
+				"value" : 0
+			},
+			"controlsOffetBottom" : 
+			{
+				"editable" : true,
+				"index" : 96,
+				"max" : 200,
+				"min" : 0,
+				"order" : 196,
+				"text" : "Offset from Bottom",
+				"type" : "slider",
+				"value" : 50
+			},
+			"controlsOffetLeft" : 
+			{
+				"editable" : true,
+				"index" : 97,
+				"max" : 200,
+				"min" : 0,
+				"order" : 197,
+				"text" : "Offset from Left",
+				"type" : "slider",
+				"value" : 10
+			},
+			"controlsOffetRight" : 
+			{
+				"editable" : true,
+				"index" : 98,
+				"max" : 200,
+				"min" : 0,
+				"order" : 198,
+				"text" : "Offset from Right",
+				"type" : "slider",
+				"value" : 10
+			},
+			"controlsOffetTop" : 
+			{
+				"editable" : true,
+				"index" : 95,
+				"max" : 200,
+				"min" : 0,
+				"order" : 195,
+				"text" : "Offset from Top",
+				"type" : "slider",
+				"value" : 10
+			},
+			"controlsScale" : 
+			{
+				"editable" : true,
+				"index" : 99,
+				"max" : 200,
+				"min" : 1,
+				"order" : 199,
+				"text" : "Scale (%)",
+				"type" : "slider",
+				"value" : 100
+			},
+			"customSize" : 
+			{
+				"index" : 5,
+				"options" : 
+				[
+					{
+						"label" : "Cover",
+						"value" : "cover"
+					},
+					{
+						"label" : "Fit",
+						"value" : "contain"
+					},
+					{
+						"label" : "Stretch to Fit",
+						"value" : "stretch"
+					}
+				],
+				"order" : 105,
+				"text" : "Image Size<h4><small>Updates will be applied on next image</small></h4>",
+				"type" : "combo",
+				"value" : "cover"
+			},
+			"customSize_additional" : 
+			{
+				"condition" : "customSize.value == 'contain'",
+				"index" : 6,
+				"order" : 106,
+				"text" : "Under the section <b>Image Background & Borders</b> you can find extra options to fill in the background area.",
+				"type" : "text"
+			},
+			"custom_" : 
+			{
+				"index" : 0,
+				"order" : 100,
+				"text" : "<h3>Slideshow</h3>"
+			},
+			"customdirectory" : 
+			{
+				"index" : 1,
+				"mode" : "fetchall",
+				"order" : 101,
+				"text" : "Image Directory",
+				"type" : "directory"
+			},
+			"disableTransitions" : 
+			{
+				"index" : 13,
+				"order" : 113,
+				"text" : "Disable Transitions<br><small><small>The transitions can cause high GPU usage and some CPU usage. You can disable the transitions to eliminate that.</small></small>",
+				"type" : "bool",
+				"value" : false
+			},
+			"filename_bold" : 
+			{
+				"index" : 114,
+				"options" : 
+				[
+					{
+						"label" : "Normal",
+						"value" : "400"
+					},
+					{
+						"label" : "Bold",
+						"value" : "700"
+					}
+				],
+				"order" : 214,
+				"text" : "Font Weight",
+				"type" : "combo",
+				"value" : "400"
+			},
+			"filename_fill" : 
+			{
+				"index" : 115,
+				"order" : 215,
+				"text" : "Color",
+				"type" : "color",
+				"value" : "1 1 1"
+			},
+			"filename_font" : 
+			{
+				"index" : 112,
+				"options" : 
+				[
+					{
+						"label" : "Serif",
+						"value" : "serif"
+					},
+					{
+						"label" : "Sans-Serif",
+						"value" : "sans-serif"
+					},
+					{
+						"label" : "Monospace",
+						"value" : "monospace"
+					},
+					{
+						"label" : "Cursive",
+						"value" : "cursive"
+					},
+					{
+						"label" : "Fantasy",
+						"value" : "fantasy"
+					},
+					{
+						"label" : "System UI",
+						"value" : "system-ui"
+					}
+				],
+				"order" : 212,
+				"text" : "Font Family",
+				"type" : "combo",
+				"value" : "serif"
+			},
+			"filename_offsetx" : 
+			{
+				"editable" : true,
+				"index" : 110,
+				"max" : 300,
+				"min" : 0,
+				"order" : 210,
+				"text" : "Offset X (&#x2030;)",
+				"type" : "slider",
+				"value" : 1
+			},
+			"filename_offsety" : 
+			{
+				"editable" : true,
+				"index" : 111,
+				"max" : 300,
+				"min" : 0,
+				"order" : 211,
+				"text" : "Offset Y (&#x2030;)",
+				"type" : "slider",
+				"value" : 2
+			},
+			"filename_shadow" : 
+			{
+				"index" : 118,
+				"order" : 218,
+				"text" : "Shadow Color",
+				"type" : "color",
+				"value" : "0 0 0"
+			},
+			"filename_shadow_ox" : 
+			{
+				"editable" : true,
+				"index" : 120,
+				"max" : 20,
+				"min" : -20,
+				"order" : 220,
+				"text" : "Shadow X",
+				"type" : "slider",
+				"value" : 1
+			},
+			"filename_shadow_oy" : 
+			{
+				"editable" : true,
+				"index" : 121,
+				"max" : 20,
+				"min" : -20,
+				"order" : 221,
+				"text" : "Shadow Y",
+				"type" : "slider",
+				"value" : 2
+			},
+			"filename_shadow_size" : 
+			{
+				"editable" : true,
+				"index" : 119,
+				"max" : 20,
+				"min" : 0,
+				"order" : 219,
+				"text" : "Shadow Size",
+				"type" : "slider",
+				"value" : 2
+			},
+			"filename_show" : 
+			{
+				"index" : 108,
+				"options" : 
+				[
+					{
+						"label" : "Hide Filename",
+						"value" : "no"
+					},
+					{
+						"label" : "Top Left",
+						"value" : "tl"
+					},
+					{
+						"label" : "Top Center",
+						"value" : "tc"
+					},
+					{
+						"label" : "Top Right",
+						"value" : "tr"
+					},
+					{
+						"label" : "Bottom Left",
+						"value" : "bl"
+					},
+					{
+						"label" : "Bottom Center",
+						"value" : "bc"
+					},
+					{
+						"label" : "Bottom Right",
+						"value" : "br"
+					}
+				],
+				"order" : 208,
+				"text" : "Filename Location",
+				"type" : "combo",
+				"value" : "tr"
+			},
+			"filename_size" : 
+			{
+				"editable" : true,
+				"index" : 113,
+				"max" : 100,
+				"min" : 5,
+				"order" : 213,
+				"text" : "Font Size",
+				"type" : "slider",
+				"value" : 32
+			},
+			"filename_stroke" : 
+			{
+				"index" : 116,
+				"order" : 216,
+				"text" : "Outline Color",
+				"type" : "color",
+				"value" : "0 0 0"
+			},
+			"filename_stroke_width" : 
+			{
+				"editable" : true,
+				"index" : 117,
+				"max" : 100,
+				"min" : 0,
+				"order" : 217,
+				"text" : "Outline Width",
+				"type" : "slider",
+				"value" : 0
+			},
+			"filename_visibility" : 
+			{
+				"index" : 109,
+				"order" : 209,
+				"text" : "Only show when controls are visible",
+				"type" : "bool",
+				"value" : true
+			},
+			"filenames_" : 
+			{
+				"index" : 107,
+				"order" : 207,
+				"text" : "Filenames",
+				"type" : "group"
+			},
+			"imageDuration" : 
+			{
+				"editable" : true,
+				"index" : 2,
+				"max" : 180,
+				"min" : 1,
+				"order" : 102,
+				"text" : "Show Image For",
+				"type" : "slider",
+				"value" : 10
+			},
+			"imageHeight" : 
+			{
+				"editable" : true,
+				"index" : 64,
+				"max" : 1000,
+				"min" : 1,
+				"order" : 164,
+				"text" : "Height (&#x2030;)",
+				"type" : "slider",
+				"value" : 1000
+			},
+			"imageMultiplier" : 
+			{
+				"index" : 3,
+				"max" : 3,
+				"min" : 1,
+				"options" : 
+				[
+					{
+						"label" : "seconds",
+						"value" : 1
+					},
+					{
+						"label" : "minutes",
+						"value" : 2
+					},
+					{
+						"label" : "hours",
+						"value" : 3
+					}
+				],
+				"order" : 103,
+				"text" : "Show Image Units",
+				"type" : "combo",
+				"value" : 1
+			},
+			"imagePanning" : 
+			{
+				"editable" : true,
+				"index" : 9,
+				"max" : 100,
+				"min" : 0,
+				"order" : 109,
+				"text" : "Panning (%)<h4><small>Updates will be applied on next image. </small></h4>",
+				"type" : "slider",
+				"value" : 0
+			},
+			"imagePanningHorizontal" : 
+			{
+				"index" : 10,
+				"options" : 
+				[
+					{
+						"label" : "Alternating Left/Right",
+						"value" : "alternating"
+					},
+					{
+						"label" : "Left To Right",
+						"value" : "right"
+					},
+					{
+						"label" : "Right To Left",
+						"value" : "left"
+					}
+				],
+				"order" : 110,
+				"text" : "Horizontal Panning",
+				"type" : "combo",
+				"value" : "alternating"
+			},
+			"imagePanningVertical" : 
+			{
+				"index" : 11,
+				"options" : 
+				[
+					{
+						"label" : "Alternating Up/Down",
+						"value" : "alternating"
+					},
+					{
+						"label" : "Bottom To Top",
+						"value" : "up"
+					},
+					{
+						"label" : "Top To Bottom",
+						"value" : "down"
+					}
+				],
+				"order" : 111,
+				"text" : "Vertical Panning",
+				"type" : "combo",
+				"value" : "alternating"
+			},
+			"imagePanning_" : 
+			{
+				"index" : 7,
+				"order" : 107,
+				"text" : "Panning",
+				"type" : "group"
+			},
+			"imagePanning__" : 
+			{
+				"index" : 8,
+				"order" : 108,
+				"text" : "Panning is only applied if the aspect ratio of an image is not the same as the aspect ratio of the display area. 0% is no panning at all and only show the center area. 100% could mean to pan the image accross the display area, or pan accross the whole image depending on what the image size is set to.<br><br>",
+				"type" : "text"
+			},
+			"imageSorting" : 
+			{
+				"index" : 4,
+				"options" : 
+				[
+					{
+						"label" : "Randomized",
+						"value" : "random"
+					},
+					{
+						"label" : "Randomize Once",
+						"value" : "randomize_once"
+					},
+					{
+						"label" : "Sorted Ascending",
+						"value" : "sorted"
+					},
+					{
+						"label" : "Sorted Descending",
+						"value" : "sorted_desc"
+					}
+				],
+				"order" : 104,
+				"text" : "Playlist Order",
+				"type" : "combo",
+				"value" : "random"
+			},
+			"imageWidth" : 
+			{
+				"editable" : true,
+				"index" : 63,
+				"max" : 1000,
+				"min" : 1,
+				"order" : 163,
+				"text" : "Width (&#x2030;)",
+				"type" : "slider",
+				"value" : 1000
+			},
+			"image_" : 
+			{
+				"index" : 62,
+				"order" : 162,
+				"text" : "Size, Position, Rotation",
+				"type" : "group"
+			},
+			"perspectiveFactor" : 
+			{
+				"editable" : true,
+				"index" : 72,
+				"max" : 100,
+				"min" : 1,
+				"order" : 172,
+				"text" : "Perspective",
+				"type" : "slider",
+				"value" : 30
+			},
+			"playlistHeight" : 
+			{
+				"editable" : true,
+				"index" : 104,
+				"max" : 1000,
+				"min" : 200,
+				"order" : 204,
+				"text" : "Playlist Height",
+				"type" : "slider",
+				"value" : 300
+			},
+			"playlistOffsetX" : 
+			{
+				"editable" : true,
+				"index" : 105,
+				"max" : 100,
+				"min" : 0,
+				"order" : 205,
+				"text" : "Playlist Offset X ",
+				"type" : "slider",
+				"value" : 5
+			},
+			"playlistOffsetY" : 
+			{
+				"editable" : true,
+				"index" : 106,
+				"max" : 100,
+				"min" : 0,
+				"order" : 206,
+				"text" : "Playlist Offset Y ",
+				"type" : "slider",
+				"value" : 5
+			},
+			"playlistPosition" : 
+			{
+				"index" : 102,
+				"options" : 
+				[
+					{
+						"label" : "Top Left",
+						"value" : "tl"
+					},
+					{
+						"label" : "Top Center",
+						"value" : "tc"
+					},
+					{
+						"label" : "Top Right",
+						"value" : "tr"
+					},
+					{
+						"label" : "Left",
+						"value" : "ml"
+					},
+					{
+						"label" : "Center",
+						"value" : "mc"
+					},
+					{
+						"label" : "Right",
+						"value" : "mr"
+					},
+					{
+						"label" : "Bottom Left",
+						"value" : "bl"
+					},
+					{
+						"label" : "Bottom Center",
+						"value" : "bc"
+					},
+					{
+						"label" : "Bottom Right",
+						"value" : "br"
+					}
+				],
+				"order" : 202,
+				"text" : "Playlist Position",
+				"type" : "combo",
+				"value" : "tl"
+			},
+			"playlistWidth" : 
+			{
+				"editable" : true,
+				"index" : 103,
+				"max" : 1000,
+				"min" : 200,
+				"order" : 203,
+				"text" : "Playlist Width",
+				"type" : "slider",
+				"value" : 300
+			},
+			"rotateX" : 
+			{
+				"editable" : true,
+				"index" : 67,
+				"max" : 90,
+				"min" : -90,
+				"order" : 167,
+				"text" : "Rotate X (deg)",
+				"type" : "slider",
+				"value" : 0
+			},
+			"rotateY" : 
+			{
+				"editable" : true,
+				"index" : 68,
+				"max" : 90,
+				"min" : -90,
+				"order" : 168,
+				"text" : "Rotate Y (deg)",
+				"type" : "slider",
+				"value" : 0
+			},
+			"rotateZ" : 
+			{
+				"editable" : true,
+				"index" : 69,
+				"max" : 90,
+				"min" : -90,
+				"order" : 169,
+				"text" : "Rotate Z (deg)",
+				"type" : "slider",
+				"value" : 0
+			},
+			"schemecolor" : 
+			{
+				"order" : 0,
+				"text" : "Scheme color",
+				"type" : "color",
+				"value" : "0 0 0"
+			},
+			"showControls" : 
+			{
+				"index" : 94,
+				"order" : 194,
+				"text" : "Show Controls",
+				"type" : "bool",
+				"value" : true
+			},
+			"showPlaylist" : 
+			{
+				"index" : 100,
+				"order" : 200,
+				"text" : "Show Playlist",
+				"type" : "bool",
+				"value" : false
+			},
+			"showPlaylist_" : 
+			{
+				"index" : 101,
+				"order" : 201,
+				"text" : "<small>When enabled show playlist on start and/or toggle it's current visibility. However you can also change visibility via the controls.</small>",
+				"type" : "text"
+			},
+			"skewX" : 
+			{
+				"editable" : true,
+				"index" : 70,
+				"max" : 90,
+				"min" : -90,
+				"order" : 170,
+				"text" : "Skew X (deg)",
+				"type" : "slider",
+				"value" : 0
+			},
+			"skewY" : 
+			{
+				"editable" : true,
+				"index" : 71,
+				"max" : 90,
+				"min" : -90,
+				"order" : 171,
+				"text" : "Skew Y (deg)",
+				"type" : "slider",
+				"value" : 0
+			},
+			"tr0" : 
+			{
+				"index" : 24,
+				"order" : 124,
+				"text" : "Centered Box",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr1" : 
+			{
+				"index" : 22,
+				"order" : 122,
+				"text" : "Slide Left/Right",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr10" : 
+			{
+				"index" : 35,
+				"order" : 135,
+				"text" : "Horizontal Door",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr11" : 
+			{
+				"index" : 36,
+				"order" : 136,
+				"text" : "Vertical Door",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr12" : 
+			{
+				"index" : 26,
+				"order" : 126,
+				"text" : "Box Grid Random",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr13" : 
+			{
+				"index" : 29,
+				"order" : 129,
+				"text" : "Ellipse Grid Random",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr14" : 
+			{
+				"index" : 37,
+				"order" : 137,
+				"text" : "Horizontal Bars",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr15" : 
+			{
+				"index" : 38,
+				"order" : 138,
+				"text" : "Vertical Bars",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr16" : 
+			{
+				"index" : 15,
+				"order" : 115,
+				"text" : "Fade",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr17" : 
+			{
+				"index" : 30,
+				"order" : 130,
+				"text" : "Ellipse Random",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr18" : 
+			{
+				"index" : 16,
+				"order" : 116,
+				"text" : "Fade Rect Grid Random",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr19" : 
+			{
+				"index" : 18,
+				"order" : 118,
+				"text" : "Fade Vertical Bars Random",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr2" : 
+			{
+				"index" : 23,
+				"order" : 123,
+				"text" : "Slide Top/Down",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr20" : 
+			{
+				"index" : 19,
+				"order" : 119,
+				"text" : "Fade Vertical Bars",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr21" : 
+			{
+				"index" : 20,
+				"order" : 120,
+				"text" : "Fade Horizontal Bars Random",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr22" : 
+			{
+				"index" : 21,
+				"order" : 121,
+				"text" : "Fade Horizontal Bars",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr23" : 
+			{
+				"index" : 17,
+				"order" : 117,
+				"text" : "Fade Rect Grid Diagonal",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr24" : 
+			{
+				"index" : 39,
+				"order" : 139,
+				"text" : "Horizontal Bar Stacking",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr25" : 
+			{
+				"index" : 40,
+				"order" : 140,
+				"text" : "Vertical Bar stacking",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr26" : 
+			{
+				"index" : 41,
+				"order" : 141,
+				"text" : "Horizontal Box Stacking",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr27" : 
+			{
+				"index" : 42,
+				"order" : 142,
+				"text" : "Vertical Box stacking",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr28" : 
+			{
+				"index" : 43,
+				"order" : 143,
+				"text" : "Grid - Square",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr29" : 
+			{
+				"index" : 44,
+				"order" : 144,
+				"text" : "Grid - Diamond",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr3" : 
+			{
+				"index" : 25,
+				"order" : 125,
+				"text" : "Box Grid",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr30" : 
+			{
+				"index" : 45,
+				"order" : 145,
+				"text" : "Grid - Diagonal",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr31" : 
+			{
+				"index" : 46,
+				"order" : 146,
+				"text" : "Grid - Diagnoal Cross",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr32" : 
+			{
+				"index" : 47,
+				"order" : 147,
+				"text" : "Grid - Spiral Small",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr33" : 
+			{
+				"index" : 48,
+				"order" : 148,
+				"text" : "Grid - Spiral Large",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr34" : 
+			{
+				"index" : 49,
+				"order" : 149,
+				"text" : "Grid - Lines",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr35" : 
+			{
+				"index" : 50,
+				"order" : 150,
+				"text" : "Grid - Checkers",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr36" : 
+			{
+				"index" : 51,
+				"order" : 151,
+				"text" : "Grid - Lines",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr37" : 
+			{
+				"index" : 52,
+				"order" : 152,
+				"text" : "Grid - Squares",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr38" : 
+			{
+				"index" : 53,
+				"order" : 153,
+				"text" : "Grid - ZigZag",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr39" : 
+			{
+				"index" : 54,
+				"order" : 154,
+				"text" : "Grid - Plus",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr4" : 
+			{
+				"index" : 32,
+				"order" : 132,
+				"text" : "Vertical Shutter",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr5" : 
+			{
+				"index" : 31,
+				"order" : 131,
+				"text" : "Horizontal Shutter",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr6" : 
+			{
+				"index" : 27,
+				"order" : 127,
+				"text" : "Centered Ellipse",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr7" : 
+			{
+				"index" : 28,
+				"order" : 128,
+				"text" : "Ellipse Grid",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr8" : 
+			{
+				"index" : 33,
+				"order" : 133,
+				"text" : "Horizontal Gate",
+				"type" : "bool",
+				"value" : true
+			},
+			"tr9" : 
+			{
+				"index" : 34,
+				"order" : 134,
+				"text" : "Vertical Gate",
+				"type" : "bool",
+				"value" : true
+			},
+			"transitionDuration" : 
+			{
+				"editable" : true,
+				"index" : 14,
+				"max" : 10000,
+				"min" : 1,
+				"order" : 114,
+				"text" : "Transition (ms)<br><small><small>Transitions can be heavy on the GPU. </small></small>",
+				"type" : "slider",
+				"value" : 5000
+			},
+			"transition_easing_" : 
+			{
+				"index" : 55,
+				"order" : 155,
+				"text" : "<h4>Transition Easing</h4>",
+				"type" : "text"
+			},
+			"transition_easing_0" : 
+			{
+				"index" : 57,
+				"order" : 157,
+				"text" : "Ease In-Out",
+				"type" : "bool",
+				"value" : true
+			},
+			"transition_easing_1" : 
+			{
+				"index" : 58,
+				"order" : 158,
+				"text" : "Ease In",
+				"type" : "bool",
+				"value" : true
+			},
+			"transition_easing_2" : 
+			{
+				"index" : 59,
+				"order" : 159,
+				"text" : "Ease Out",
+				"type" : "bool",
+				"value" : true
+			},
+			"transition_easing_3" : 
+			{
+				"index" : 60,
+				"order" : 160,
+				"text" : "Linear",
+				"type" : "bool",
+				"value" : true
+			},
+			"transition_easing_4" : 
+			{
+				"index" : 61,
+				"order" : 161,
+				"text" : "Bounce",
+				"type" : "bool",
+				"value" : false
+			},
+			"transition_easing__" : 
+			{
+				"index" : 56,
+				"order" : 156,
+				"text" : "<small>These will adjust the speed of the transition animations.<ul><li>Ease In-Out will start and end slow</li><li>Ease In will start slow and end faster</li><li>Ease Out will start faster and end slow</li><li>Linear means a constant speed</li><li>Bounce will cause a bouncing motion</li></ul></small>",
+				"type" : "text"
+			},
+			"transitions_" : 
+			{
+				"index" : 12,
+				"order" : 112,
+				"text" : "Transitions",
+				"type" : "group"
+			},
+			"translateX" : 
+			{
+				"editable" : true,
+				"index" : 65,
+				"max" : 1000,
+				"min" : -1000,
+				"order" : 165,
+				"text" : "Position X(&#x2030;)",
+				"type" : "slider",
+				"value" : 0
+			},
+			"translateY" : 
+			{
+				"editable" : true,
+				"index" : 66,
+				"max" : 1000,
+				"min" : -1000,
+				"order" : 166,
+				"text" : "Position Y(&#x2030;)",
+				"type" : "slider",
+				"value" : 0
+			}
+		},
+		"supportsaudioprocessing" : false
+	},
+	"preview" : "preview.jpg",
+	"ratingsex" : "none",
+	"ratingviolence" : "none",
+	"tags" : [ "Abstract" ],
+	"title" : "Personal Slideshow",
+	"type" : "Web",
+	"version" : 3,
+	"visibility" : "public",
+	"workshopid" : "796697921",
+	"workshopurl" : "steam://url/CommunityFilePage/796697921"
+}

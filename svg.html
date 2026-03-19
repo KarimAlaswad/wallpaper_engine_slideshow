@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>AudioGraph</title>
+		<meta name="author" content="squee">
+		
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+		
+		<script src="svg.js"></script>
+	</head>
+	<body>
+		<svg id="svg1" width="1" height="1" style="transform: scale( 100, 100 )"  >
+		  	<defs>
+		  	</defs>
+		</svg>
+		
+		<script>
+			var svgEl  = null;
+			var rectEl = null;
+			var gradEl = null;
+			var animEl = null;
+			
+			var skipAnim = false;
+			
+			function createAnim()
+			{
+				var grad = svg.createGradient ();
+				var rect = svg.createRect ( 0, 0, 1, 1 );
+				
+				var svgAnim = svg.createAnimation( 'offset', '0', '1' );
+				
+				//var attrAnim1 = new attribTransition( {'stop-opacity':'0'}, {'stop-opacity':'1'}, 0, 0.5 );
+				//var attrAnim2 = new attribTransition( {'stop-opacity':'0'}, {'stop-opacity':'1'}, 0.5, 1 );
+				
+				rect.setAttributeNS(null, 'fill', 'url(#'+grad.getAttributeNS( null, 'id' )+')');
+				//rect.url(#grad1)
+				//grad.childNodes[0].setAttributeNS( null, 'offset', '0%' );
+				console.warn( grad.childNodes[0] );
+				//if( !skipAnim ) 
+				grad.childNodes[0].appendChild( svgAnim );
+				console.log( svgEl );
+				
+				rectEl = rect;
+				gradEl = grad;
+				animEl = svgAnim;
+				
+				svgEl.appendChild( rectEl );
+				svgEl.appendChild( gradEl );
+				//skipAnim = true;
+				setTimeout( startAnim, 2000 );
+			}
+			function removeAnim()
+			{
+				svgEl.removeChild( rectEl );
+				svgEl.removeChild( gradEl );
+				setTimeout( createAnim, 2000 );
+			}
+			function startAnim()
+			{
+				animEl.beginElement();
+				setTimeout( removeAnim, 2000 );
+			}
+			window.onload = () => {
+				svgEl = document.getElementById('svg1');
+				createAnim();
+			}
+		</script>
+
+	</body>
+</html>
